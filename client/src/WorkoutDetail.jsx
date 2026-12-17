@@ -49,7 +49,7 @@ export const WorkoutDetail = ({ program, levels, level, progress, stats, onLevel
               {progress.reason}
             </Muted>
           )}
-          <LevelPicker role="radiogroup" aria-label="Level">
+          <LevelPicker role="radiogroup" aria-label="Level" $count={levels.length}>
             {levels.map((l) => (
               <LevelButton
                 key={l.level}
@@ -61,7 +61,7 @@ export const WorkoutDetail = ({ program, levels, level, progress, stats, onLevel
                 onClick={() => onLevelChange(l.level)}
               >
                 <strong>{l.level}</strong>
-                {progress?.suggestedLevel === l.level && <small>Suggested</small>}
+                {progress?.suggestedLevel === l.level && <SuggestedDot aria-hidden="true" />}
               </LevelButton>
             ))}
           </LevelPicker>
@@ -70,7 +70,13 @@ export const WorkoutDetail = ({ program, levels, level, progress, stats, onLevel
             return (
               chosen && (
                 <Muted style={{ marginTop: 10 }}>
-                  {[chosen.label, `about ${minutesLabel(chosen.estimatedSeconds)}`].filter(Boolean).join(" · ")}
+                  {[
+                    progress?.suggestedLevel === chosen.level && "Suggested",
+                    chosen.label,
+                    `about ${minutesLabel(chosen.estimatedSeconds)}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </Muted>
               )
             );
@@ -124,10 +130,11 @@ export const WorkoutDetail = ({ program, levels, level, progress, stats, onLevel
   );
 };
 
+// one row up to 6 levels, then it wraps
 const LevelPicker = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(${(p) => Math.min(p.$count, 6)}, minmax(0, 1fr));
+  gap: 6px;
 `;
 
 const LevelButton = styled.button`
@@ -144,12 +151,14 @@ const LevelButton = styled.button`
   strong {
     font-size: 1.2rem;
   }
+`;
 
-  small {
-    font-size: 0.65rem;
-    font-weight: 700;
-    color: var(--accent);
-  }
+const SuggestedDot = styled.span`
+  width: 6px;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--accent);
 `;
 
 const TopBar = styled.div`
