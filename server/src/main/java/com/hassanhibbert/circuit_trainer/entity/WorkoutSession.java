@@ -35,6 +35,15 @@ public class WorkoutSession {
     @Column(name = "notes", length = 2000)
     private String notes;
 
+    @Column(name = "level")
+    private Integer level;
+
+    @Column(name = "rating")
+    private Integer rating;
+
+    @Column(name = "ended_early", nullable = false)
+    private boolean endedEarly;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -94,6 +103,18 @@ public class WorkoutSession {
     public String getNotes() { return notes; }
 
     public void setNotes(String notes) { this.notes = notes; }
+
+    public Integer getLevel() { return level; }
+
+    public void setLevel(Integer level) { this.level = level; }
+
+    public Integer getRating() { return rating; }
+
+    public void setRating(Integer rating) { this.rating = rating; }
+
+    public boolean isEndedEarly() { return endedEarly; }
+
+    public void setEndedEarly(boolean endedEarly) { this.endedEarly = endedEarly; }
 
     public Instant getCreatedAt() { return createdAt; }
 

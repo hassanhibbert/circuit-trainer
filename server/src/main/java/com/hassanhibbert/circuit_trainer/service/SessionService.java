@@ -92,6 +92,7 @@ public class SessionService {
 
         WorkoutSession session = new WorkoutSession(appUserRepository.getReferenceById(ownerId), workout, title,
                 completedAt, request.totalSeconds(), blankToNull(request.notes()));
+        applyFeedback(session, request.level(), request.rating(), request.endedEarly());
         session.replaceSets(toSets(request.sets()));
         return SessionResponse.fromEntity(sessionRepository.save(session));
     }
@@ -107,6 +108,7 @@ public class SessionService {
         }
         session.setTotalSeconds(request.totalSeconds());
         session.setNotes(blankToNull(request.notes()));
+        applyFeedback(session, request.level(), request.rating(), request.endedEarly());
         session.replaceSets(toSets(request.sets()));
         return SessionResponse.fromEntity(session);
     }
@@ -131,6 +133,7 @@ public class SessionService {
             Workout workout = workoutsByTitle.get(title.toLowerCase(Locale.ROOT));
             WorkoutSession session = new WorkoutSession(owner, workout, title, entry.completedAt(),
                     entry.totalSeconds(), blankToNull(entry.notes()));
+            applyFeedback(session, entry.level(), entry.rating(), entry.endedEarly());
             session.replaceSets(toSets(entry.sets()));
             toSave.add(session);
         }
@@ -158,6 +161,13 @@ public class SessionService {
             throw new BusinessRuleException("completedAt can't be in the future");
         }
         return requested;
+    }
+
+    // null rating = skipped
+    private static void applyFeedback(WorkoutSession session, Integer level, Integer rating, Boolean endedEarly) {
+        session.setLevel(level);
+        session.setRating(rating);
+        session.setEndedEarly(Boolean.TRUE.equals(endedEarly));
     }
 
     private static List<SessionSet> toSets(List<SetRequest> sets) {

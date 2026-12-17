@@ -1,8 +1,10 @@
 package com.hassanhibbert.circuit_trainer.controller;
 
+import com.hassanhibbert.circuit_trainer.dto.WorkoutProgress;
 import com.hassanhibbert.circuit_trainer.dto.WorkoutRequest;
 import com.hassanhibbert.circuit_trainer.dto.WorkoutResponse;
 import com.hassanhibbert.circuit_trainer.security.CurrentUserId;
+import com.hassanhibbert.circuit_trainer.service.ProgressService;
 import com.hassanhibbert.circuit_trainer.service.WorkoutService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +18,21 @@ import java.util.List;
 @RequestMapping("/api/v1/workouts")
 public class WorkoutController {
     private final WorkoutService workoutService;
+    private final ProgressService progressService;
 
-    public WorkoutController(WorkoutService workoutService) {
+    public WorkoutController(WorkoutService workoutService, ProgressService progressService) {
         this.workoutService = workoutService;
+        this.progressService = progressService;
+    }
+
+    @GetMapping("/progress")
+    public List<WorkoutProgress> listProgress(@CurrentUserId Long userId) {
+        return progressService.forAll(userId);
+    }
+
+    @GetMapping("/{id}/progress")
+    public WorkoutProgress getProgress(@PathVariable Long id, @CurrentUserId Long userId) {
+        return progressService.forWorkout(id, userId);
     }
 
     @GetMapping

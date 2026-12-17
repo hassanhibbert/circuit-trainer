@@ -2,8 +2,10 @@ package com.hassanhibbert.circuit_trainer.service;
 
 import com.hassanhibbert.circuit_trainer.dto.WorkoutRequest;
 import com.hassanhibbert.circuit_trainer.dto.WorkoutResponse;
+import com.hassanhibbert.circuit_trainer.entity.LevelOverride;
 import com.hassanhibbert.circuit_trainer.entity.Workout;
 import com.hassanhibbert.circuit_trainer.entity.WorkoutExercise;
+import com.hassanhibbert.circuit_trainer.entity.WorkoutLevel;
 import com.hassanhibbert.circuit_trainer.entity.WorkoutMode;
 import com.hassanhibbert.circuit_trainer.entity.WorkoutSection;
 import com.hassanhibbert.circuit_trainer.exception.BusinessRuleException;
@@ -57,6 +59,7 @@ public class WorkoutService {
                 htmlSanitizer.sanitize(request.description()), request.mode(),
                 request.sessionsPerWeek(), request.programWeeks());
         workout.replaceSections(toSections(request.sections()));
+        workout.replaceLevels(toLevels(request.levels()));
         return WorkoutResponse.fromEntity(workoutRepository.save(workout));
     }
 
@@ -74,6 +77,7 @@ public class WorkoutService {
         workout.setSessionsPerWeek(request.sessionsPerWeek());
         workout.setProgramWeeks(request.programWeeks());
         workout.replaceSections(toSections(request.sections()));
+        workout.replaceLevels(toLevels(request.levels()));
         return WorkoutResponse.fromEntity(workout);
     }
 
@@ -91,9 +95,15 @@ public class WorkoutService {
         Workout copy = new Workout(appUserRepository.getReferenceById(ownerId), copyTitle(source.getTitle(), ownerId),
                 source.getDescription(), source.getMode(), source.getSessionsPerWeek(), source.getProgramWeeks());
         copy.replaceSections(source.getSections().stream()
-                .map(s -> new WorkoutSection(s.getTitle(), s.getExercises().stream()
+                .map(s -> new WorkoutSection(s.getTitle(), s.getRounds(), s.getExercises().stream()
                         .map(e -> new WorkoutExercise(e.getTitle(), e.getModifier(), e.getSetLabel(), e.getReps(),
-                                e.getTargetReps(), e.getDurationSeconds(), e.getRestSeconds()))
+                                e.getTargetReps(), e.getDurationSeconds(), e.getRestSeconds(), e.getWeightLb()))
+                        .toList()))
+                .toList());
+        copy.replaceLevels(source.getLevels().stream()
+                .map(l -> new WorkoutLevel(l.getLevel(), l.getLabel(), l.getOverrides().stream()
+                        .map(o -> new LevelOverride(o.getSectionIndex(), o.getExerciseIndex(), o.getRounds(),
+                                o.getDurationSeconds(), o.getTargetReps(), o.getRestSeconds(), o.getWeightLb()))
                         .toList()))
                 .toList());
         return WorkoutResponse.fromEntity(workoutRepository.save(copy));
@@ -116,6 +126,43 @@ public class WorkoutService {
         if (exerciseCount > MAX_EXERCISES_PER_WORKOUT) {
             throw new BusinessRuleException("A workout can have at most " + MAX_EXERCISES_PER_WORKOUT + " exercises");
         }
+        checkLevels(request);
+    }
+
+    private static void checkLevels(WorkoutRequest request) {
+        if (request.levels() == null) {
+            return;
+        }
+        List<WorkoutRequest.Section> sections = request.sections();
+        for (int i = 0; i < request.levels().size(); i++) {
+            WorkoutRequest.Level level = request.levels().get(i);
+            if (level.level() != i + 1) {
+                throw new BusinessRuleException("Levels must be numbered 1, 2, 3... in order");
+            }
+            if (level.overrides() == null) {
+                continue;
+            }
+            for (WorkoutRequest.Change change : level.overrides()) {
+                String where = "Level " + level.level() + ": ";
+                if (change.section() >= sections.size()) {
+                    throw new BusinessRuleException(where + "there's no section " + change.section());
+                }
+                if (change.exercise() == null) {
+                    if (change.rounds() == null || change.changesExercise()) {
+                        throw new BusinessRuleException(where + "a section change can only set rounds");
+                    }
+                } else {
+                    if (change.exercise() >= sections.get(change.section()).exercises().size()) {
+                        throw new BusinessRuleException(where + "section " + change.section()
+                                + " has no exercise " + change.exercise());
+                    }
+                    if (change.rounds() != null || !change.changesExercise()) {
+                        throw new BusinessRuleException(where + "an exercise change needs durationSeconds, "
+                                + "targetReps, restSeconds or weightLb, and no rounds");
+                    }
+                }
+            }
+        }
     }
 
     private String copyTitle(String original, Long ownerId) {
@@ -137,10 +184,24 @@ public class WorkoutService {
                         s.titleLines() == null || s.titleLines().isEmpty()
                                 ? null
                                 : String.join("\n", s.titleLines().stream().map(String::trim).toList()),
+                        s.rounds() == null ? 1 : s.rounds(),
                         s.exercises().stream()
                                 .map(e -> new WorkoutExercise(e.title().trim(), blankToNull(e.modifier()),
                                         blankToNull(e.setLabel()), blankToNull(e.reps()), e.targetReps(),
-                                        e.durationSeconds(), e.restSeconds()))
+                                        e.durationSeconds(), e.restSeconds(), e.weightLb()))
+                                .toList()))
+                .toList();
+    }
+
+    private static List<WorkoutLevel> toLevels(List<WorkoutRequest.Level> levels) {
+        if (levels == null) {
+            return List.of();
+        }
+        return levels.stream()
+                .map(l -> new WorkoutLevel(l.level(), blankToNull(l.label()),
+                        l.overrides() == null ? List.of() : l.overrides().stream()
+                                .map(c -> new LevelOverride(c.section(), c.exercise(), c.rounds(), c.durationSeconds(),
+                                        c.targetReps(), c.restSeconds(), c.weightLb()))
                                 .toList()))
                 .toList();
     }

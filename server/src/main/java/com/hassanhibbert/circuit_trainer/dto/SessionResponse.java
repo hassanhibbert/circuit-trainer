@@ -14,6 +14,9 @@ public record SessionResponse(
         Instant completedAt,
         Integer totalSeconds,
         String notes,
+        Integer level,
+        Integer rating,
+        boolean endedEarly,
         BigDecimal volumeLb,
         List<Set> sets
 ) {
@@ -27,7 +30,7 @@ public record SessionResponse(
     public static SessionResponse fromEntity(WorkoutSession s) {
         Long workoutId = s.getWorkout() == null ? null : s.getWorkout().getId();
         return new SessionResponse(s.getId(), workoutId, s.getWorkoutTitle(), s.getCompletedAt(),
-                s.getTotalSeconds(), s.getNotes(), s.volumeLb(),
+                s.getTotalSeconds(), s.getNotes(), s.getLevel(), s.getRating(), s.isEndedEarly(), s.volumeLb(),
                 s.getSets().stream().map(Set::fromEntity).toList());
     }
 }

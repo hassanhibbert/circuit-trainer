@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { useAuth } from "./AuthContext";
 import { api, errorMessage } from "./api";
 import { Card, CardTitle, DangerButton, Muted, QuietButton, formatDuration, MUTED, ACCENT } from "./ui";
+import { ratingLabel } from "./levels";
 
 const PAGE_SIZE = 10;
 
@@ -59,6 +60,9 @@ export const HistoryPanel = ({ refreshKey, onChanged }) => {
               <Muted as="span">
                 {[
                   formatDuration(session.totalSeconds),
+                  session.level != null && `Level ${session.level}`,
+                  ratingLabel(session.rating),
+                  session.endedEarly && "ended early",
                   session.sets.length > 0 && `${session.sets.length} sets`,
                   Number(session.volumeLb) > 0 && `${Number(session.volumeLb).toLocaleString()} lb volume`,
                 ]

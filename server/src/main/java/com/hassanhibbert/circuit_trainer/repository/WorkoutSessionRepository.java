@@ -52,4 +52,22 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     @Modifying(clearAutomatically = true)
     @Query("delete from WorkoutSession s where s.owner.id = :ownerId")
     int deleteAllOwnedBy(@Param("ownerId") Long ownerId);
+
+    @Query("""
+            select new com.hassanhibbert.circuit_trainer.repository.SessionSummary(
+                s.workout.id, s.level, s.rating, s.endedEarly, s.completedAt)
+            from WorkoutSession s
+            where s.owner.id = :ownerId and s.workout is not null
+            order by s.completedAt desc, s.id desc
+            """)
+    List<SessionSummary> findSummaries(@Param("ownerId") Long ownerId);
+
+    @Query("""
+            select new com.hassanhibbert.circuit_trainer.repository.SessionSummary(
+                s.workout.id, s.level, s.rating, s.endedEarly, s.completedAt)
+            from WorkoutSession s
+            where s.owner.id = :ownerId and s.workout.id = :workoutId
+            order by s.completedAt desc, s.id desc
+            """)
+    List<SessionSummary> findSummaries(@Param("ownerId") Long ownerId, @Param("workoutId") Long workoutId);
 }

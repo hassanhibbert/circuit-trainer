@@ -6,7 +6,11 @@ import { useProgram } from "./useProgram";
 import { useStopwatch } from "./useStopwatch";
 import { useCue } from "./useCue";
 import { useStats } from "./useStats";
-import { useWorkouts } from "./useWorkouts";
+import { toProgram, useWorkouts } from "./useWorkouts";
+import { useProgress } from "./useProgress";
+import { applyLevel } from "./levels";
+import { NextTime, RatingScreen } from "./RatingScreen";
+import { api } from "./api";
 import { useAuth } from "./AuthContext";
 import { LoginScreen } from "./LoginScreen";
 import { ImportBanner } from "./ImportBanner";
@@ -68,15 +72,23 @@ function App() {
 function TrainerApp({ username, readOnly, onLogout }) {
   const [view, setView] = useState("workouts");
   const [editingProgram, setEditingProgram] = useState(null);
-  const [selectedProgram, setSelectedProgram] = useState(null);
+  const [baseProgram, setBaseProgram] = useState(null);
+  const [level, setLevel] = useState(1);
+  const [endPrompt, setEndPrompt] = useState(false);
   const [workoutStarted, setWorkoutStarted] = useState(false);
   const [phase, setPhase] = useState("exercise");
-  // undefined | { saving } | { session, queued }
+  // undefined | { rating, endedEarly } | { saving } | { session, queued, progress }
   const [completion, setCompletion] = useState(undefined);
   const [pendingResume, setPendingResume] = useState(readSession);
 
   const { workouts, error: workoutsError, reload: reloadWorkouts, save, copy, remove } = useWorkouts();
   const { stats, refresh: refreshStats, getStatsFor } = useStats();
+  const { refresh: refreshProgress, getProgressFor } = useProgress();
+  // the workout as it plays at the chosen level
+  const selectedProgram = useMemo(
+    () => (baseProgram ? toProgram(applyLevel(baseProgram.raw, level)) : null),
+    [baseProgram, level]
+  );
   const isManual = selectedProgram?.type === "manual";
 
   useEffect(() => {
@@ -130,8 +142,8 @@ function TrainerApp({ username, readOnly, onLogout }) {
 
   useEffect(() => {
     if (!selectedProgram || !workoutStarted || phase === "end") return;
-    writeSession({ workoutId: selectedProgram.id, workoutTitle: selectedProgram.title, position, phase });
-  }, [selectedProgram, workoutStarted, phase, position]);
+    writeSession({ workoutId: selectedProgram.id, workoutTitle: selectedProgram.title, level, position, phase });
+  }, [selectedProgram, workoutStarted, phase, position, level]);
 
   useEffect(() => {
     if (phase !== "break" || !program?.restSeconds) return;
@@ -140,31 +152,50 @@ function TrainerApp({ username, readOnly, onLogout }) {
     if (cueDuration) play(cueDuration);
   }, [phase, breakElapsedSeconds, program?.restSeconds, play]);
 
-  // save right away, sets get added after
-  const completeWorkout = useCallback(() => {
-    release();
-    clearSession();
-    setPhase("end");
-    if (readOnly) {
-      setCompletion({ session: null, demo: true });
-      return;
-    }
-    setCompletion({ saving: true });
-    recordSession(username, {
-      workoutId: selectedProgram.id,
-      workoutTitle: selectedProgram.title,
-      completedAt: new Date().toISOString(),
-      totalSeconds: totalElapsedSeconds,
-    })
-      .then((session) => {
-        setCompletion({ session, queued: session === null });
-        refreshStats();
+  // ask for a rating first, then save once with it, sets get added after
+  const completeWorkout = useCallback(
+    (endedEarly = false) => {
+      release();
+      clearSession();
+      setPhase("end");
+      setCompletion({ rating: true, endedEarly });
+    },
+    [release]
+  );
+
+  const handleRated = useCallback(
+    ({ rating, endedEarly, notes }) => {
+      if (readOnly) {
+        setCompletion({ session: null, demo: true, endedEarly });
+        return;
+      }
+      setCompletion({ saving: true, endedEarly });
+      recordSession(username, {
+        workoutId: selectedProgram.id,
+        workoutTitle: selectedProgram.title,
+        completedAt: new Date().toISOString(),
+        totalSeconds: totalElapsedSeconds,
+        notes,
+        level,
+        rating,
+        endedEarly,
       })
-      .catch((err) => {
-        toast.error(errorMessage(err));
-        setCompletion({ session: null, queued: false });
-      });
-  }, [release, readOnly, username, selectedProgram, totalElapsedSeconds, refreshStats]);
+        .then(async (session) => {
+          let progress = null;
+          if (session) {
+            progress = await api.get(`/api/v1/workouts/${selectedProgram.id}/progress`).catch(() => null);
+          }
+          setCompletion({ session, queued: session === null, progress, endedEarly });
+          refreshStats();
+          refreshProgress();
+        })
+        .catch((err) => {
+          toast.error(errorMessage(err));
+          setCompletion({ session: null, queued: false, endedEarly });
+        });
+    },
+    [readOnly, username, selectedProgram, totalElapsedSeconds, level, refreshStats, refreshProgress]
+  );
 
   const handleWorkoutComplete = useCallback(() => {
     if (!last) {
@@ -210,7 +241,7 @@ function TrainerApp({ username, readOnly, onLogout }) {
     clearSession();
     setWorkoutStarted(false);
     setPhase("exercise");
-    setSelectedProgram(null);
+    setBaseProgram(null);
     setCompletion(undefined);
     reset();
     resetBreakStopwatch();
@@ -219,16 +250,19 @@ function TrainerApp({ username, readOnly, onLogout }) {
   }, [release, reset, resetBreakStopwatch, resetTotalStopwatch, refreshStats]);
 
   const handleProgramClick = (program) => {
-    setSelectedProgram(program);
+    const suggested = getProgressFor(program)?.suggestedLevel ?? 1;
+    setLevel(program.levels.some((l) => l.level === suggested) ? suggested : 1);
+    setBaseProgram(program);
   };
 
   const handleBackButton = () => {
-    setSelectedProgram(null);
+    setBaseProgram(null);
   };
 
   const handleResume = useCallback(() => {
     if (!resumeProgram) return;
-    setSelectedProgram(resumeProgram);
+    setLevel(pendingResume.level ?? 1);
+    setBaseProgram(resumeProgram);
     setWorkoutStarted(true);
     setPhase(pendingResume.phase);
     setPendingResume(null);
@@ -266,24 +300,33 @@ function TrainerApp({ username, readOnly, onLogout }) {
     setView("workouts");
   };
 
-  const handleEndWorkout = () => {
-    if (window.confirm("End this workout? It won't be saved.")) handleResetWorkout();
+  const handleEndWorkout = () => setEndPrompt(true);
+
+  const handleEndChoice = (choice) => {
+    setEndPrompt(false);
+    if (choice === "save") completeWorkout(true);
+    if (choice === "discard") handleResetWorkout();
   };
 
   if (selectedProgram && workoutStarted && phase === "end") {
     return (
-      <CompleteScreen title={selectedProgram.title} totalSeconds={totalElapsedSeconds}>
-        {completion?.saving ? (
+      <CompleteScreen title={selectedProgram.title} totalSeconds={totalElapsedSeconds} endedEarly={completion?.endedEarly}>
+        {completion?.rating ? (
+          <RatingScreen initialEndedEarly={completion.endedEarly} onSubmit={handleRated} />
+        ) : completion?.saving ? (
           <Muted style={{ textAlign: "center", marginTop: 16 }}>Saving…</Muted>
         ) : (
           completion && (
-            <SetLogger
+            <>
+              <NextTime progress={completion.progress} demo={completion.demo} queued={completion.queued} />
+              <SetLogger
               program={selectedProgram}
               session={completion.session}
               queued={completion.queued}
               demo={completion.demo}
               onDone={handleReturnToList}
             />
+            </>
           )
         )}
       </CompleteScreen>
@@ -301,6 +344,23 @@ function TrainerApp({ username, readOnly, onLogout }) {
         nextTitle={upcoming && [upcoming.title, upcoming.setLabel].filter(Boolean).join(" · ")}
         onEnd={handleEndWorkout}
       >
+        {endPrompt && (
+          <EndSheet role="dialog" aria-label="End workout">
+            <EndCard>
+              <strong>End this workout?</strong>
+              <Muted>Save what you did and rate it, or throw it away.</Muted>
+              <Button $variant="primary" $size="lg" $block onClick={() => handleEndChoice("save")}>
+                Save and rate
+              </Button>
+              <Button $variant="danger" $block onClick={() => handleEndChoice("discard")}>
+                Discard
+              </Button>
+              <Button $variant="ghost" $block onClick={() => handleEndChoice("keep")}>
+                Keep going
+              </Button>
+            </EndCard>
+          </EndSheet>
+        )}
         {isManual ? (
           <ManualCircuitTimer
             key={position}
@@ -335,6 +395,10 @@ function TrainerApp({ username, readOnly, onLogout }) {
     return (
       <WorkoutDetail
         program={selectedProgram}
+        levels={baseProgram.levels}
+        level={level}
+        progress={getProgressFor(baseProgram)}
+        onLevelChange={setLevel}
         stats={getStatsFor(selectedProgram)}
         onBack={handleBackButton}
         onStart={handleStartWorkout}
@@ -407,6 +471,7 @@ function TrainerApp({ username, readOnly, onLogout }) {
               workouts={workouts}
               readOnly={readOnly}
               getStatsFor={getStatsFor}
+              getProgressFor={getProgressFor}
               onOpen={handleProgramClick}
               onCopy={handleCopy}
               onEdit={(p) => {
@@ -439,6 +504,27 @@ export const Banner = styled.div`
   border-radius: var(--radius);
   border: 1px solid ${(p) => (p.$error ? "rgba(236, 143, 143, 0.4)" : "rgba(0, 183, 172, 0.45)")};
   background: ${(p) => (p.$error ? "var(--danger-soft)" : "var(--accent-soft)")};
+`;
+
+const EndSheet = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+`;
+
+const EndCard = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface);
 `;
 
 const BannerActions = styled.div`

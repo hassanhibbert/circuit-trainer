@@ -28,6 +28,29 @@ describe("toProgram", () => {
     expect(swing.seconds).toBeNull();
   });
 
+  it("plays a section once per round and labels each round", () => {
+    const workout = { ...timedWorkout, sections: [{ ...timedWorkout.sections[0], rounds: 3 }, timedWorkout.sections[1]] };
+    const program = toProgram(workout);
+
+    expect(program.sections.map((s) => s.id)).toEqual(["10-1", "10-2", "10-3", 11]);
+    expect(program.sections[2].title).toEqual(["Round 1", "Lower Body", "Round 3 of 3"]);
+    expect(stepsOf(program)).toHaveLength(7);
+  });
+
+  it("repeats manual sets for each round too", () => {
+    const workout = { ...manualWorkout, sections: [{ ...manualWorkout.sections[0], rounds: 2 }] };
+
+    expect(toProgram(workout).exercises).toHaveLength(6);
+  });
+
+  it("handles workouts saved before rounds, weight and levels existed", () => {
+    const program = toProgram(manualWorkout);
+
+    expect(program.sections).toHaveLength(1);
+    expect(program.levels).toEqual([]);
+    expect(program.exercises[0].weightLb).toBeNull();
+  });
+
   it("keeps the original response for the editor", () => {
     expect(toProgram(manualWorkout).raw).toBe(manualWorkout);
   });
