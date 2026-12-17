@@ -1,0 +1,198 @@
+{
+  "title": "Workout B - Swings and conditioning",
+  "description": "<p>Every minute on the minute. Odd minutes: two-hand swings. Even minutes: rotate reverse lunges, mountain climbers and glute bridges. Rest for whatever is left of each minute. Each level adds minutes, swings or a heavier bell.</p><p>After each session, rate it from 1 (Too easy) to 5 (Too hard). The app then suggests your next level: up after a Too easy or two Easy sessions in a row, down after a Too hard or two Hard sessions in a row. Pick any level on the start screen.</p>",
+  "mode": "TIMED",
+  "sessionsPerWeek": 1,
+  "programWeeks": 4,
+  "sections": [
+    {
+      "titleLines": [
+        "Warm-Up",
+        "2 rounds, 30s each"
+      ],
+      "exercises": [
+        {
+          "title": "March or jumping jacks",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Bodyweight squat",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Hip hinge",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Arm circles",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Inchworm to plank",
+          "durationSeconds": 30
+        },
+        {
+          "title": "March or jumping jacks",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Bodyweight squat",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Hip hinge",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Arm circles",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Inchworm to plank",
+          "durationSeconds": 30
+        }
+      ]
+    },
+    {
+      "titleLines": [
+        "EMOM",
+        "Swings and conditioning"
+      ],
+      "rounds": 5,
+      "exercises": [
+        {
+          "title": "Two-hand swing",
+          "setLabel": "Odd minutes",
+          "reps": "8 reps",
+          "targetReps": 8,
+          "durationSeconds": 60,
+          "modifier": "35 lb kettlebell",
+          "weightLb": 35
+        },
+        {
+          "title": "Reverse lunge, mountain climbers or glute bridge",
+          "setLabel": "Even minutes",
+          "reps": "Rotate: lunges 6 each leg, climbers 20, bridges 15",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "titleLines": [
+        "Cooldown"
+      ],
+      "exercises": [
+        {
+          "title": "Hip flexor stretch",
+          "setLabel": "Left",
+          "durationSeconds": 45
+        },
+        {
+          "title": "Hip flexor stretch",
+          "setLabel": "Right",
+          "durationSeconds": 45
+        },
+        {
+          "title": "Hamstring stretch",
+          "durationSeconds": 45
+        },
+        {
+          "title": "Child's pose",
+          "durationSeconds": 45
+        },
+        {
+          "title": "Doorway chest stretch",
+          "durationSeconds": 45
+        },
+        {
+          "title": "Slow Breathing",
+          "durationSeconds": 60
+        }
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "label": "10 min EMOM, 8 swings at 35 lb",
+      "overrides": []
+    },
+    {
+      "level": 2,
+      "label": "14 min EMOM, 10 swings at 35 lb",
+      "overrides": [
+        {
+          "section": 1,
+          "rounds": 7
+        },
+        {
+          "section": 1,
+          "exercise": 0,
+          "targetReps": 10
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "label": "16 min EMOM, 12 swings at 35 lb",
+      "overrides": [
+        {
+          "section": 1,
+          "rounds": 8
+        },
+        {
+          "section": 1,
+          "exercise": 0,
+          "targetReps": 12
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "label": "20 min EMOM, 12 swings at 35 lb",
+      "overrides": [
+        {
+          "section": 1,
+          "rounds": 10
+        },
+        {
+          "section": 1,
+          "exercise": 0,
+          "targetReps": 12
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "label": "20 min EMOM, 15 swings at 50 lb",
+      "overrides": [
+        {
+          "section": 1,
+          "rounds": 10
+        },
+        {
+          "section": 1,
+          "exercise": 0,
+          "targetReps": 15,
+          "weightLb": 50
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "label": "20 min EMOM, 15 swings at 50 lb, hold the last swing 10s",
+      "overrides": [
+        {
+          "section": 1,
+          "rounds": 10
+        },
+        {
+          "section": 1,
+          "exercise": 0,
+          "targetReps": 15,
+          "weightLb": 50
+        }
+      ]
+    }
+  ]
+}

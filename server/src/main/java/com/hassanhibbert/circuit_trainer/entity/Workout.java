@@ -41,6 +41,10 @@ public class Workout {
     @OrderBy("position")
     private List<WorkoutSection> sections = new ArrayList<>();
 
+    @OneToMany(mappedBy = "workout", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("level")
+    private List<WorkoutLevel> levels = new ArrayList<>();
+
     protected Workout() {}
 
     public Workout(AppUser owner, String title, String description, WorkoutMode mode,
@@ -60,6 +64,14 @@ public class Workout {
             WorkoutSection section = newSections.get(i);
             section.attachTo(this, i);
             sections.add(section);
+        }
+    }
+
+    public void replaceLevels(List<WorkoutLevel> newLevels) {
+        levels.clear();
+        for (WorkoutLevel level : newLevels) {
+            level.attachTo(this);
+            levels.add(level);
         }
     }
 
@@ -94,4 +106,6 @@ public class Workout {
     public Instant getCreatedAt() { return createdAt; }
 
     public List<WorkoutSection> getSections() { return sections; }
+
+    public List<WorkoutLevel> getLevels() { return levels; }
 }

@@ -13,9 +13,10 @@ const blankExercise = () => ({
   targetReps: "",
   durationSeconds: "",
   restSeconds: "",
+  weightLb: "",
 });
 
-const blankSection = () => ({ titleText: "", exercises: [blankExercise()] });
+const blankSection = () => ({ titleText: "", rounds: "1", exercises: [blankExercise()] });
 
 const toText = (value) => (value == null ? "" : String(value));
 
@@ -28,8 +29,11 @@ const fromWorkout = (raw) =>
         isProgram: raw.programWeeks != null,
         sessionsPerWeek: toText(raw.sessionsPerWeek ?? 3),
         programWeeks: toText(raw.programWeeks ?? 4),
+        // generated levels follow the workout, only saved ones go back
+        levels: raw.levelsGenerated ? [] : (raw.levels ?? []),
         sections: raw.sections.map((s) => ({
           titleText: s.titleLines.join("\n"),
+          rounds: toText(s.rounds ?? 1),
           exercises: s.exercises.map((e) => ({
             title: e.title,
             modifier: toText(e.modifier),
@@ -38,6 +42,7 @@ const fromWorkout = (raw) =>
             targetReps: toText(e.targetReps),
             durationSeconds: toText(e.durationSeconds),
             restSeconds: toText(e.restSeconds),
+            weightLb: toText(e.weightLb),
           })),
         })),
       }
@@ -48,11 +53,21 @@ const fromWorkout = (raw) =>
         isProgram: false,
         sessionsPerWeek: "3",
         programWeeks: "4",
+        levels: [],
         sections: [blankSection()],
       };
 
 const textOrNull = (value) => (value.trim() === "" ? null : value.trim());
 const numberOrNull = (value) => (String(value).trim() === "" ? null : Number(value));
+
+// levels have no editor yet, drop changes that point at removed sections or exercises
+const keepValidLevels = (levels, sections) =>
+  levels.map((level) => ({
+    ...level,
+    overrides: level.overrides.filter(
+      (o) => o.section < sections.length && (o.exercise == null || o.exercise < sections[o.section].exercises.length)
+    ),
+  }));
 
 const toRequest = (form) => ({
   title: form.title.trim(),
@@ -60,8 +75,10 @@ const toRequest = (form) => ({
   mode: form.mode,
   sessionsPerWeek: form.isProgram ? numberOrNull(form.sessionsPerWeek) : null,
   programWeeks: form.isProgram ? numberOrNull(form.programWeeks) : null,
+  levels: keepValidLevels(form.levels, form.sections),
   sections: form.sections.map((s) => ({
     titleLines: s.titleText.split("\n").map((l) => l.trim()).filter(Boolean),
+    rounds: numberOrNull(s.rounds) ?? 1,
     exercises: s.exercises.map((e) => ({
       title: e.title.trim(),
       modifier: textOrNull(e.modifier),
@@ -70,6 +87,7 @@ const toRequest = (form) => ({
       targetReps: numberOrNull(e.targetReps),
       durationSeconds: numberOrNull(e.durationSeconds),
       restSeconds: numberOrNull(e.restSeconds),
+      weightLb: numberOrNull(e.weightLb),
     })),
   })),
 });
@@ -210,6 +228,17 @@ export const WorkoutEditor = ({ program, onSave, onCancel }) => {
               style={{ minHeight: 0 }}
             />
           </Label>
+          <Label>
+            Rounds
+            <Input
+              type="number"
+              min="1"
+              max="20"
+              inputMode="numeric"
+              value={section.rounds}
+              onChange={(e) => updateSection(si, (s) => ({ ...s, rounds: e.target.value }))}
+            />
+          </Label>
 
           {section.exercises.map((exercise, ei) => (
             <Exercise key={ei}>
@@ -228,6 +257,7 @@ export const WorkoutEditor = ({ program, onSave, onCancel }) => {
                 {timed ? (
                   <>
                     {field(si, ei, "durationSeconds", "Seconds", { type: "number", min: 1, max: 3600, required: true })}
+                    {field(si, ei, "weightLb", "Weight (lb)", { type: "number", min: 0, max: 2000, step: 0.5, inputMode: "decimal" })}
                     {field(si, ei, "modifier", "Note", { maxLength: 200, placeholder: "e.g. knees down" })}
                   </>
                 ) : (
@@ -236,6 +266,7 @@ export const WorkoutEditor = ({ program, onSave, onCancel }) => {
                     {field(si, ei, "reps", "Reps", { maxLength: 60, placeholder: "8-10 reps" })}
                     {field(si, ei, "targetReps", "Target reps", { type: "number", min: 1, max: 1000, inputMode: "numeric" })}
                     {field(si, ei, "restSeconds", "Rest (sec)", { type: "number", min: 0, max: 3600, inputMode: "numeric" })}
+                    {field(si, ei, "weightLb", "Weight (lb)", { type: "number", min: 0, max: 2000, step: 0.5, inputMode: "decimal" })}
                     {field(si, ei, "durationSeconds", "Hold (sec)", { type: "number", min: 1, max: 3600, inputMode: "numeric" })}
                     {field(si, ei, "modifier", "Note", { maxLength: 200, placeholder: "e.g. light, focus on form" })}
                   </>

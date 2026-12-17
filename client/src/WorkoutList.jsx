@@ -5,7 +5,16 @@ import { lengthLabel } from "./workoutInfo";
 
 const shortDate = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
-export const WorkoutList = ({ workouts, readOnly, getStatsFor, onOpen, onCopy, onEdit, onDelete, onNew }) => {
+const levelBadge = (progress) => {
+  if (!progress || progress.topLevel <= 1) return null;
+  if (progress.readyForNewWorkout) return "Ready for a new workout";
+  if (progress.suggestedLevel > progress.currentLevel) {
+    return `Level ${progress.currentLevel}, ready for Level ${progress.suggestedLevel}`;
+  }
+  return `Level ${progress.suggestedLevel}`;
+};
+
+export const WorkoutList = ({ workouts, readOnly, getStatsFor, getProgressFor = () => null, onOpen, onCopy, onEdit, onDelete, onNew }) => {
   const builtIns = workouts.filter((w) => w.builtIn);
   const mine = workouts.filter((w) => !w.builtIn);
 
@@ -14,6 +23,7 @@ export const WorkoutList = ({ workouts, readOnly, getStatsFor, onOpen, onCopy, o
       key={program.id}
       program={program}
       stats={getStatsFor(program)}
+      progress={getProgressFor(program)}
       readOnly={readOnly}
       onOpen={onOpen}
       onCopy={onCopy}
@@ -46,7 +56,7 @@ export const WorkoutList = ({ workouts, readOnly, getStatsFor, onOpen, onCopy, o
   );
 };
 
-const WorkoutCard = ({ program, stats, readOnly, onOpen, onCopy, onEdit, onDelete }) => {
+const WorkoutCard = ({ program, stats, progress, readOnly, onOpen, onCopy, onEdit, onDelete }) => {
   const stop = (fn) => (event) => {
     event.stopPropagation();
     fn(program);
@@ -68,6 +78,7 @@ const WorkoutCard = ({ program, stats, readOnly, onOpen, onCopy, onEdit, onDelet
             Week {stats.currentWeek} of {program.programWeeks}
           </Badge>
         )}
+        {stats?.timesCompleted > 0 && levelBadge(progress) && <Badge $accent>{levelBadge(progress)}</Badge>}
       </Badges>
       <Bottom>
         <Muted as="span">

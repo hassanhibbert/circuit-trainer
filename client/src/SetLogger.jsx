@@ -21,11 +21,11 @@ export const SetLogger = ({ program, session, queued, demo, onDone }) => {
       exerciseTitle: step.title,
       setLabel: step.setLabel ?? null,
       reps: step.targetReps ?? "",
-      weightLb: "",
+      weightLb: step.weightLb ?? "",
       durationSeconds: step.durationSeconds ?? "",
     }))
   );
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(session?.notes ?? "");
   const [expanded, setExpanded] = useState(program.type === "manual");
   const [saving, setSaving] = useState(false);
 
@@ -80,6 +80,9 @@ export const SetLogger = ({ program, session, queued, demo, onDone }) => {
         completedAt: session.completedAt,
         totalSeconds: session.totalSeconds,
         notes,
+        level: session.level,
+        rating: session.rating,
+        endedEarly: session.endedEarly,
         sets: expanded ? sets : [],
       });
       toast.success("Workout saved.");

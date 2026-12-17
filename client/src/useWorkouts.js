@@ -14,13 +14,27 @@ const toStep = (exercise) => ({
   reps: exercise.reps,
   targetReps: exercise.targetReps,
   restSeconds: exercise.restSeconds,
+  weightLb: exercise.weightLb ?? null,
   durationSeconds: exercise.durationSeconds,
   ...splitDuration(exercise.durationSeconds),
 });
 
+// a section with rounds > 1 plays that many times in a row
+const expandRounds = (sections) =>
+  sections.flatMap((section) => {
+    const rounds = section.rounds ?? 1;
+    if (rounds === 1) return [section];
+    return Array.from({ length: rounds }, (_, r) => ({
+      ...section,
+      id: `${section.id}-${r + 1}`,
+      titleLines: [...section.titleLines, `Round ${r + 1} of ${rounds}`],
+    }));
+  });
+
 // map the API shape to what the timer screens expect
 export const toProgram = (workout) => {
   const manual = workout.mode === "MANUAL";
+  const sections = expandRounds(workout.sections);
   return {
     id: workout.id,
     title: workout.title,
@@ -30,12 +44,13 @@ export const toProgram = (workout) => {
     type: manual ? "manual" : "timed",
     sessionsPerWeek: workout.sessionsPerWeek,
     programWeeks: workout.programWeeks,
-    sections: workout.sections.map((section) => ({
+    levels: workout.levels ?? [],
+    sections: sections.map((section) => ({
       id: section.id,
       title: section.titleLines,
       units: section.exercises.map(toStep),
     })),
-    exercises: manual ? workout.sections.flatMap((s) => s.exercises.map(toStep)) : undefined,
+    exercises: manual ? sections.flatMap((s) => s.exercises.map(toStep)) : undefined,
     raw: workout,
   };
 };

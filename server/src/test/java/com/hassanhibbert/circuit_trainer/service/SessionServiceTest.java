@@ -4,6 +4,7 @@ import com.hassanhibbert.circuit_trainer.dto.ImportRequest;
 import com.hassanhibbert.circuit_trainer.dto.ImportResult;
 import com.hassanhibbert.circuit_trainer.dto.SessionFilter;
 import com.hassanhibbert.circuit_trainer.dto.SessionRequest;
+import com.hassanhibbert.circuit_trainer.dto.SessionResponse;
 import com.hassanhibbert.circuit_trainer.dto.SetRequest;
 import com.hassanhibbert.circuit_trainer.entity.AppUser;
 import com.hassanhibbert.circuit_trainer.entity.Workout;
@@ -115,6 +116,22 @@ class SessionServiceTest {
                 new SetRequest("Plank", null, null, null, 35)));
 
         assertThat(service.create(request, USER).volumeLb()).isEqualByComparingTo("945");
+    }
+
+    @Test
+    void create_savesLevelRatingAndEndedEarly_andASkippedRatingIsNull() {
+        when(sessionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        SessionRequest rated = new SessionRequest(null, "Circuit", null, 1500, "left wrist sore", null, 2, 4, true);
+        SessionRequest skipped = new SessionRequest(null, "Circuit", NOW.minusSeconds(60), 1500, null, null, 2, null, null);
+
+        SessionResponse first = service.create(rated, USER);
+        SessionResponse second = service.create(skipped, USER);
+
+        assertThat(first.level()).isEqualTo(2);
+        assertThat(first.rating()).isEqualTo(4);
+        assertThat(first.endedEarly()).isTrue();
+        assertThat(second.rating()).isNull();
+        assertThat(second.endedEarly()).isFalse();
     }
 
     @Test

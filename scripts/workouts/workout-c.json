@@ -1,0 +1,407 @@
+{
+  "title": "Workout C - Full-body flow",
+  "description": "<p>Kettlebell and bodyweight circuit, 5 moves a round. Each level adds a round, more work, less rest or a heavier bell, and stays under 30 minutes.</p><p>Goblet thruster: drive up from the legs. Romanian deadlift: soft knees, feel the hamstrings. Goblet reverse lunge: alternate legs. Two-hand swing: hips snap, arms guide. Suitcase march: switch hands each round.</p><p>After each session, rate it from 1 (Too easy) to 5 (Too hard). The app then suggests your next level: up after a Too easy or two Easy sessions in a row, down after a Too hard or two Hard sessions in a row. Pick any level on the start screen.</p>",
+  "mode": "TIMED",
+  "sessionsPerWeek": 1,
+  "programWeeks": 4,
+  "sections": [
+    {
+      "titleLines": [
+        "Warm-Up",
+        "2 rounds, 30s each"
+      ],
+      "exercises": [
+        {
+          "title": "March or jumping jacks",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Bodyweight squat",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Hip hinge",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Arm circles",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Inchworm to plank",
+          "durationSeconds": 30
+        },
+        {
+          "title": "March or jumping jacks",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Bodyweight squat",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Hip hinge",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Arm circles",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Inchworm to plank",
+          "durationSeconds": 30
+        }
+      ]
+    },
+    {
+      "titleLines": [
+        "Full-body flow"
+      ],
+      "rounds": 2,
+      "exercises": [
+        {
+          "title": "Goblet thruster (squat to press)",
+          "durationSeconds": 30,
+          "modifier": "35 lb kettlebell",
+          "weightLb": 35
+        },
+        {
+          "title": "Rest",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Romanian deadlift",
+          "durationSeconds": 30,
+          "modifier": "50 lb kettlebell",
+          "weightLb": 50
+        },
+        {
+          "title": "Rest",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Goblet reverse lunge",
+          "durationSeconds": 30,
+          "modifier": "35 lb kettlebell",
+          "weightLb": 35
+        },
+        {
+          "title": "Rest",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Two-hand swing",
+          "durationSeconds": 30,
+          "modifier": "35 lb kettlebell",
+          "weightLb": 35
+        },
+        {
+          "title": "Rest",
+          "durationSeconds": 30
+        },
+        {
+          "title": "Suitcase march",
+          "durationSeconds": 30,
+          "modifier": "50 lb kettlebell, switch sides each round",
+          "weightLb": 50
+        },
+        {
+          "title": "Rest",
+          "durationSeconds": 30
+        }
+      ]
+    },
+    {
+      "titleLines": [
+        "Cooldown"
+      ],
+      "exercises": [
+        {
+          "title": "Hip flexor stretch",
+          "setLabel": "Left",
+          "durationSeconds": 45
+        },
+        {
+          "title": "Hip flexor stretch",
+          "setLabel": "Right",
+          "durationSeconds": 45
+        },
+        {
+          "title": "Hamstring stretch",
+          "durationSeconds": 45
+        },
+        {
+          "title": "Child's pose",
+          "durationSeconds": 45
+        },
+        {
+          "title": "Doorway chest stretch",
+          "durationSeconds": 45
+        },
+        {
+          "title": "Slow Breathing",
+          "durationSeconds": 60
+        }
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "label": "2 rounds, 30s on / 30s off",
+      "overrides": []
+    },
+    {
+      "level": 2,
+      "label": "3 rounds, 30s on / 30s off",
+      "overrides": [
+        {
+          "section": 1,
+          "rounds": 3
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "label": "3 rounds, 40s on / 20s off",
+      "overrides": [
+        {
+          "section": 1,
+          "rounds": 3
+        },
+        {
+          "section": 1,
+          "exercise": 0,
+          "durationSeconds": 40
+        },
+        {
+          "section": 1,
+          "exercise": 1,
+          "durationSeconds": 20
+        },
+        {
+          "section": 1,
+          "exercise": 2,
+          "durationSeconds": 40
+        },
+        {
+          "section": 1,
+          "exercise": 3,
+          "durationSeconds": 20
+        },
+        {
+          "section": 1,
+          "exercise": 4,
+          "durationSeconds": 40
+        },
+        {
+          "section": 1,
+          "exercise": 5,
+          "durationSeconds": 20
+        },
+        {
+          "section": 1,
+          "exercise": 6,
+          "durationSeconds": 40
+        },
+        {
+          "section": 1,
+          "exercise": 7,
+          "durationSeconds": 20
+        },
+        {
+          "section": 1,
+          "exercise": 8,
+          "durationSeconds": 40
+        },
+        {
+          "section": 1,
+          "exercise": 9,
+          "durationSeconds": 20
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "label": "4 rounds, 40s on / 20s off",
+      "overrides": [
+        {
+          "section": 1,
+          "rounds": 4
+        },
+        {
+          "section": 1,
+          "exercise": 0,
+          "durationSeconds": 40
+        },
+        {
+          "section": 1,
+          "exercise": 1,
+          "durationSeconds": 20
+        },
+        {
+          "section": 1,
+          "exercise": 2,
+          "durationSeconds": 40
+        },
+        {
+          "section": 1,
+          "exercise": 3,
+          "durationSeconds": 20
+        },
+        {
+          "section": 1,
+          "exercise": 4,
+          "durationSeconds": 40
+        },
+        {
+          "section": 1,
+          "exercise": 5,
+          "durationSeconds": 20
+        },
+        {
+          "section": 1,
+          "exercise": 6,
+          "durationSeconds": 40
+        },
+        {
+          "section": 1,
+          "exercise": 7,
+          "durationSeconds": 20
+        },
+        {
+          "section": 1,
+          "exercise": 8,
+          "durationSeconds": 40
+        },
+        {
+          "section": 1,
+          "exercise": 9,
+          "durationSeconds": 20
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "label": "4 rounds, 45s on / 15s off, 50 lb two-hand swing",
+      "overrides": [
+        {
+          "section": 1,
+          "rounds": 4
+        },
+        {
+          "section": 1,
+          "exercise": 0,
+          "durationSeconds": 45
+        },
+        {
+          "section": 1,
+          "exercise": 1,
+          "durationSeconds": 15
+        },
+        {
+          "section": 1,
+          "exercise": 2,
+          "durationSeconds": 45
+        },
+        {
+          "section": 1,
+          "exercise": 3,
+          "durationSeconds": 15
+        },
+        {
+          "section": 1,
+          "exercise": 4,
+          "durationSeconds": 45
+        },
+        {
+          "section": 1,
+          "exercise": 5,
+          "durationSeconds": 15
+        },
+        {
+          "section": 1,
+          "exercise": 6,
+          "durationSeconds": 45,
+          "weightLb": 50
+        },
+        {
+          "section": 1,
+          "exercise": 7,
+          "durationSeconds": 15
+        },
+        {
+          "section": 1,
+          "exercise": 8,
+          "durationSeconds": 45
+        },
+        {
+          "section": 1,
+          "exercise": 9,
+          "durationSeconds": 15
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "label": "4 rounds, 50s on / 10s off, 50 lb two-hand swing",
+      "overrides": [
+        {
+          "section": 1,
+          "rounds": 4
+        },
+        {
+          "section": 1,
+          "exercise": 0,
+          "durationSeconds": 50
+        },
+        {
+          "section": 1,
+          "exercise": 1,
+          "durationSeconds": 10
+        },
+        {
+          "section": 1,
+          "exercise": 2,
+          "durationSeconds": 50
+        },
+        {
+          "section": 1,
+          "exercise": 3,
+          "durationSeconds": 10
+        },
+        {
+          "section": 1,
+          "exercise": 4,
+          "durationSeconds": 50
+        },
+        {
+          "section": 1,
+          "exercise": 5,
+          "durationSeconds": 10
+        },
+        {
+          "section": 1,
+          "exercise": 6,
+          "durationSeconds": 50,
+          "weightLb": 50
+        },
+        {
+          "section": 1,
+          "exercise": 7,
+          "durationSeconds": 10
+        },
+        {
+          "section": 1,
+          "exercise": 8,
+          "durationSeconds": 50
+        },
+        {
+          "section": 1,
+          "exercise": 9,
+          "durationSeconds": 10
+        }
+      ]
+    }
+  ]
+}

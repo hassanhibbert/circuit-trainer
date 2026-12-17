@@ -2,8 +2,10 @@ package com.hassanhibbert.circuit_trainer.repository;
 
 import com.hassanhibbert.circuit_trainer.UsesDatabase;
 import com.hassanhibbert.circuit_trainer.entity.AppUser;
+import com.hassanhibbert.circuit_trainer.entity.LevelOverride;
 import com.hassanhibbert.circuit_trainer.entity.Workout;
 import com.hassanhibbert.circuit_trainer.entity.WorkoutExercise;
+import com.hassanhibbert.circuit_trainer.entity.WorkoutLevel;
 import com.hassanhibbert.circuit_trainer.entity.WorkoutMode;
 import com.hassanhibbert.circuit_trainer.entity.WorkoutSection;
 import com.hassanhibbert.circuit_trainer.entity.WorkoutSession;
@@ -15,6 +17,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
@@ -67,6 +70,41 @@ class WorkoutRepositoryTest {
         assertThat(visible.getLast().getId()).isEqualTo(mine.getId());
         assertThat(visible).extracting(Workout::getTitle).doesNotContain("Bob's Arms");
         assertThat(workouts.findVisibleTo(mine.getId(), bob.getId())).isEmpty();
+    }
+
+    @Test
+    void roundsWeightLevelsAndRatings_surviveARoundTrip() {
+        Workout workout = new Workout(alice, "Circuit", null, WorkoutMode.TIMED, null, null);
+        workout.replaceSections(List.of(new WorkoutSection("Circuit", 3, List.of(
+                new WorkoutExercise("Swing", null, null, null, null, 40, null, new BigDecimal("35"))))));
+        workout.replaceLevels(List.of(new WorkoutLevel(1, "Start", List.of()),
+                new WorkoutLevel(2, "Adds 1 round", List.of(
+                        new LevelOverride(0, null, 4, null, null, null, null),
+                        new LevelOverride(0, 0, null, null, null, null, new BigDecimal("50"))))));
+        Long id = workouts.saveAndFlush(workout).getId();
+        WorkoutSession session = new WorkoutSession(alice, workout, "Circuit", Instant.parse("2026-12-01T12:00:00Z"), 1500, null);
+        session.setLevel(2);
+        session.setRating(3);
+        Long sessionId = sessions.saveAndFlush(session).getId();
+        entityManager.clear();
+
+        Workout loaded = workouts.findById(id).orElseThrow();
+        assertThat(loaded.getSections().getFirst().getRounds()).isEqualTo(3);
+        assertThat(loaded.getSections().getFirst().getExercises().getFirst().getWeightLb()).isEqualByComparingTo("35");
+        assertThat(loaded.getLevels()).extracting(WorkoutLevel::getLabel).containsExactly("Start", "Adds 1 round");
+        assertThat(loaded.getLevels().get(1).getOverrides()).extracting(LevelOverride::getExerciseIndex)
+                .containsExactly(null, 0);
+        WorkoutSession loadedSession = sessions.findById(sessionId).orElseThrow();
+        assertThat(loadedSession.getRating()).isEqualTo(3);
+        assertThat(loadedSession.isEndedEarly()).isFalse();
+    }
+
+    @Test
+    void existingWorkouts_getOneRoundAndNoLevels() {
+        Workout builtIn = workouts.findAllVisibleTo(alice.getId()).getFirst();
+
+        assertThat(builtIn.getSections()).allSatisfy(s -> assertThat(s.getRounds()).isEqualTo(1));
+        assertThat(builtIn.getLevels()).isEmpty();
     }
 
     @Test

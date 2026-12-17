@@ -16,7 +16,14 @@ public record ImportRequest(@NotNull @Size(max = 5000) List<@Valid @NotNull Entr
             @NotNull Instant completedAt,
             @NotNull @Min(0) @Max(86400) Integer totalSeconds,
             @Size(max = 2000) String notes,
-            @Size(max = 500) List<@Valid @NotNull SetRequest> sets
+            @Size(max = 500) List<@Valid @NotNull SetRequest> sets,
+            @Min(1) @Max(10) Integer level,
+            @Min(1) @Max(5) Integer rating,
+            Boolean endedEarly
     ) {
+        public Entry(String workoutTitle, Instant completedAt, Integer totalSeconds, String notes,
+                     List<SetRequest> sets) {
+            this(workoutTitle, completedAt, totalSeconds, notes, sets, null, null, null);
+        }
     }
 }

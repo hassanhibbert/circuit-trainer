@@ -30,13 +30,13 @@ export const WorkoutScreen = ({ title, sectionLines, position, total, nextTitle,
   </FullHeight>
 );
 
-export const CompleteScreen = ({ title, totalSeconds, children }) => (
+export const CompleteScreen = ({ title, totalSeconds, endedEarly, children }) => (
   <Page>
     <Done>
       <Check>
         <CheckIcon size={34} />
       </Check>
-      <h1>Workout complete</h1>
+      <h1>{endedEarly ? "Workout ended" : "Workout complete"}</h1>
       <Muted>{title}</Muted>
       <Time>{getFormattedCountdown(Math.floor(totalSeconds / 60), totalSeconds % 60)}</Time>
       <Muted>total time</Muted>

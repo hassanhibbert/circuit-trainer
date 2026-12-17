@@ -2,6 +2,8 @@ package com.hassanhibbert.circuit_trainer.entity;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "workout_exercises")
 public class WorkoutExercise {
@@ -37,10 +39,18 @@ public class WorkoutExercise {
     @Column(name = "rest_seconds")
     private Integer restSeconds;
 
+    @Column(name = "weight_lb", precision = 5, scale = 1)
+    private BigDecimal weightLb;
+
     protected WorkoutExercise() {}
 
     public WorkoutExercise(String title, String modifier, String setLabel, String reps,
                            Integer targetReps, Integer durationSeconds, Integer restSeconds) {
+        this(title, modifier, setLabel, reps, targetReps, durationSeconds, restSeconds, null);
+    }
+
+    public WorkoutExercise(String title, String modifier, String setLabel, String reps,
+                           Integer targetReps, Integer durationSeconds, Integer restSeconds, BigDecimal weightLb) {
         this.title = title;
         this.modifier = modifier;
         this.setLabel = setLabel;
@@ -48,6 +58,7 @@ public class WorkoutExercise {
         this.targetReps = targetReps;
         this.durationSeconds = durationSeconds;
         this.restSeconds = restSeconds;
+        this.weightLb = weightLb;
     }
 
     void attachTo(WorkoutSection section, int position) {
@@ -72,4 +83,6 @@ public class WorkoutExercise {
     public Integer getDurationSeconds() { return durationSeconds; }
 
     public Integer getRestSeconds() { return restSeconds; }
+
+    public BigDecimal getWeightLb() { return weightLb; }
 }

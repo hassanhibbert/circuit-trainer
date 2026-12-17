@@ -2,6 +2,8 @@ import styled from "styled-components";
 import { Badge, Button, Card, CardTitle, Muted, Page } from "./ui";
 import { BackIcon, PlayIcon } from "./icons";
 import { lengthLabel } from "./workoutInfo";
+import { minutesLabel } from "./levels";
+import { WorkoutHistory } from "./WorkoutHistory";
 
 const isRest = (step) => /^(rest|get ready)\b/i.test(step.title?.trim() ?? "");
 
@@ -16,7 +18,7 @@ const groupSets = (steps) =>
     return groups;
   }, []);
 
-export const WorkoutDetail = ({ program, stats, onBack, onStart }) => {
+export const WorkoutDetail = ({ program, levels, level, progress, stats, onLevelChange, onBack, onStart }) => {
   const manual = program.type === "manual";
 
   return (
@@ -37,6 +39,50 @@ export const WorkoutDetail = ({ program, stats, onBack, onStart }) => {
           </Badge>
         )}
       </Badges>
+
+      {levels.length > 1 && (
+        <Card>
+          <CardTitle>Level</CardTitle>
+          {progress && (
+            <Muted style={{ marginBottom: 10 }}>
+              {progress.readyForNewWorkout ? "Top level done, ready for a new workout. " : ""}
+              {progress.reason}
+            </Muted>
+          )}
+          <LevelPicker role="radiogroup" aria-label="Level" $count={levels.length}>
+            {levels.map((l) => (
+              <LevelButton
+                key={l.level}
+                type="button"
+                role="radio"
+                aria-label={`Level ${l.level}${progress?.suggestedLevel === l.level ? ", suggested" : ""}`}
+                aria-checked={level === l.level}
+                $active={level === l.level}
+                onClick={() => onLevelChange(l.level)}
+              >
+                <strong>{l.level}</strong>
+                {progress?.suggestedLevel === l.level && <SuggestedDot aria-hidden="true" />}
+              </LevelButton>
+            ))}
+          </LevelPicker>
+          {(() => {
+            const chosen = levels.find((l) => l.level === level);
+            return (
+              chosen && (
+                <Muted style={{ marginTop: 10 }}>
+                  {[
+                    progress?.suggestedLevel === chosen.level && "Suggested",
+                    chosen.label,
+                    `about ${minutesLabel(chosen.estimatedSeconds)}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </Muted>
+              )
+            );
+          })()}
+        </Card>
+      )}
 
       {program.description && (
         <Description dangerouslySetInnerHTML={{ __html: program.description }} />
@@ -73,6 +119,8 @@ export const WorkoutDetail = ({ program, stats, onBack, onStart }) => {
         )}
       </Card>
 
+      <WorkoutHistory workoutId={program.id} />
+
       <StartBar>
         <Button $variant="primary" $size="lg" $block onClick={onStart}>
           <PlayIcon size={18} /> Start workout
@@ -81,6 +129,37 @@ export const WorkoutDetail = ({ program, stats, onBack, onStart }) => {
     </Page>
   );
 };
+
+// one row up to 6 levels, then it wraps
+const LevelPicker = styled.div`
+  display: grid;
+  grid-template-columns: repeat(${(p) => Math.min(p.$count, 6)}, minmax(0, 1fr));
+  gap: 6px;
+`;
+
+const LevelButton = styled.button`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  border-radius: var(--radius-sm);
+  border: 1px solid ${(p) => (p.$active ? "var(--accent)" : "var(--border)")};
+  background: ${(p) => (p.$active ? "var(--accent-soft)" : "var(--surface-2)")};
+  color: var(--text);
+
+  strong {
+    font-size: 1.2rem;
+  }
+`;
+
+const SuggestedDot = styled.span`
+  width: 6px;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+`;
 
 const TopBar = styled.div`
   padding: calc(12px + env(safe-area-inset-top)) 0 4px;

@@ -4,6 +4,7 @@ import com.hassanhibbert.circuit_trainer.dto.WorkoutResponse;
 import com.hassanhibbert.circuit_trainer.entity.WorkoutMode;
 import com.hassanhibbert.circuit_trainer.exception.ReadOnlyResourceException;
 import com.hassanhibbert.circuit_trainer.security.SecurityConfig;
+import com.hassanhibbert.circuit_trainer.service.ProgressService;
 import com.hassanhibbert.circuit_trainer.service.WorkoutService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class WorkoutControllerTest {
     @Autowired MockMvc mvc;
     @MockitoBean WorkoutService workoutService;
+    @MockitoBean ProgressService progressService;
 
     private static RequestPostProcessor user42() {
         return jwt().jwt(token -> token.subject("42"));
@@ -43,8 +45,9 @@ class WorkoutControllerTest {
 
     private static WorkoutResponse sample(Long id, boolean builtIn) {
         return new WorkoutResponse(id, "Leg Day", null, WorkoutMode.TIMED, null, null, builtIn,
-                List.of(new WorkoutResponse.Section(1L, List.of("Round 1"), List.of(
-                        new WorkoutResponse.Exercise(1L, "Squat", null, null, null, null, 30, null)))));
+                List.of(new WorkoutResponse.Section(1L, List.of("Round 1"), 1, List.of(
+                        new WorkoutResponse.Exercise(1L, "Squat", null, null, null, null, 30, null, null)))),
+                true, List.of());
     }
 
     @Test

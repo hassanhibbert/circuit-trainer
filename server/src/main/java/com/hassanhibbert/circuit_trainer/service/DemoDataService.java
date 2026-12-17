@@ -125,6 +125,7 @@ public class DemoDataService {
                 sessions.add(session(demo, builtIns.get(KETTLEBELL), day, 27 + random.nextInt(8), random, true));
             }
         }
+        rateKettlebellSessions(sessions);
         if (!sessions.isEmpty()) {
             sessions.getLast().setNotes("Swings felt strong, try 2 more reps next time");
         }
@@ -144,6 +145,21 @@ public class DemoDataService {
 
         workoutRepository.save(finisher(demo));
         log.info("Rebuilt demo data: {} sessions", sessions.size());
+    }
+
+    // two easy sessions at level 1, moved up, now two easy ones at level 2 so the app suggests level 3
+    private static void rateKettlebellSessions(List<WorkoutSession> sessions) {
+        List<WorkoutSession> kettlebell = sessions.stream().filter(s -> s.getWorkoutTitle().equals(KETTLEBELL)).toList();
+        int last = kettlebell.size() - 1;
+        for (int i = 0; i <= last; i++) {
+            WorkoutSession session = kettlebell.get(i);
+            session.setLevel(i < 2 ? 1 : 2);
+            if (i < 2 || i >= last - 1) {
+                session.setRating(2);
+            } else if (i != 3) {
+                session.setRating(3);
+            }
+        }
     }
 
     private WorkoutSession session(AppUser demo, Workout workout, LocalDate day, int minutes, Random random,
