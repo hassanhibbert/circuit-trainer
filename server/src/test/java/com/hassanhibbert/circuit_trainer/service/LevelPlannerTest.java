@@ -81,6 +81,21 @@ class LevelPlannerTest {
     }
 
     @Test
+    void everyMinuteBlocks_getMoreReps_notLongerMinutes() {
+        Workout workout = new Workout(null, "EMOM", null, WorkoutMode.TIMED, null, null);
+        workout.replaceSections(List.of(new WorkoutSection("EMOM 10 minutes", List.of(
+                new WorkoutExercise("Two-hand swing", null, "Minute 1", "10 reps", 10, 60, null),
+                new WorkoutExercise("Glute bridge", null, "Minute 2", "15", null, 60, null)))));
+
+        LevelPlanner.Plan plan = LevelPlanner.plan(workout);
+
+        assertThat(plan.get(2).overrides()).singleElement().satisfies(o -> {
+            assertThat(o.getTargetReps()).isEqualTo(12);
+            assertThat(o.getDurationSeconds()).isNull();
+        });
+    }
+
+    @Test
     void nothingToChange_meansFewerLevels() {
         Workout workout = new Workout(null, "Stretch", null, WorkoutMode.TIMED, null, null);
         workout.replaceSections(List.of(new WorkoutSection("Cooldown", List.of(timed("Hamstring Stretch", 60, null)))));

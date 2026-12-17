@@ -107,8 +107,8 @@ public final class LevelPlanner {
             for (WorkoutSection s : workout.getSections()) {
                 List<Move> moves = new ArrayList<>();
                 for (WorkoutExercise e : s.getExercises()) {
-                    moves.add(new Move(e.getTitle(), e.getDurationSeconds(), e.getTargetReps(), e.getRestSeconds(),
-                            e.getWeightLb()));
+                    moves.add(new Move(e.getTitle(), e.getReps() != null, e.getDurationSeconds(), e.getTargetReps(),
+                            e.getRestSeconds(), e.getWeightLb()));
                 }
                 boolean main = s.getTitle() == null || !NOT_MAIN.matcher(s.getTitle()).find();
                 parts.add(new Part(main, s.getRounds(), moves));
@@ -186,16 +186,17 @@ public final class LevelPlanner {
                 if (move.isRest()) {
                     continue;
                 }
-                if (mode == WorkoutMode.MANUAL && move.reps != null) {
+                // a timed move with a rep target keeps its time (every-minute blocks stay a minute)
+                if (move.reps != null) {
                     move.reps = Math.min(1000, move.reps + 2);
                     reps = true;
-                } else if (move.duration != null) {
+                } else if (move.duration != null && !move.repBased) {
                     move.duration = Math.min(3600, move.duration + (move.duration < 60 ? 5 : 10));
                     seconds = true;
                 }
             }
-            if (reps) return "Adds 2 reps per set";
-            return seconds ? "Longer work periods" : null;
+            if (seconds) return "Longer work periods";
+            return reps ? "Adds 2 reps per set" : null;
         }
 
         private String cutRest() {
@@ -293,13 +294,16 @@ public final class LevelPlanner {
 
     static final class Move {
         final String title;
+        // planned as reps ("15", "6 each leg"), so its time is a window, not work
+        final boolean repBased;
         Integer duration;
         Integer reps;
         Integer rest;
         BigDecimal weight;
 
-        Move(String title, Integer duration, Integer reps, Integer rest, BigDecimal weight) {
+        Move(String title, boolean repBased, Integer duration, Integer reps, Integer rest, BigDecimal weight) {
             this.title = title;
+            this.repBased = repBased;
             this.duration = duration;
             this.reps = reps;
             this.rest = rest;
@@ -308,6 +312,6 @@ public final class LevelPlanner {
 
         boolean isRest() { return REST.matcher(title.trim()).find(); }
 
-        Move copy() { return new Move(title, duration, reps, rest, weight); }
+        Move copy() { return new Move(title, repBased, duration, reps, rest, weight); }
     }
 }
