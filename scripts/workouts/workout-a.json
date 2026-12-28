@@ -1,6 +1,6 @@
 {
   "title": "Workout A - Strength circuit",
-  "description": "<p>Kettlebell and bodyweight circuit, 5 moves a round. Each level adds a round, more work, less rest or a heavier bell, and stays under 30 minutes.</p><p>Goblet squat: elbows inside knees, sit tall. Single-arm row: switch sides each round. Push-up: incline on a bench if needed. Kettlebell deadlift: flat back, push the floor away. Dead bug: low back stays down.</p><p>After each session, rate it from 1 (Too easy) to 5 (Too hard). The app then suggests your next level: up after a Too easy or two Easy sessions in a row, down after a Too hard or two Hard sessions in a row. Pick any level on the start screen.</p>",
+  "description": "<p>Kettlebell and bodyweight circuit, 5 moves a round. Each level adds a round, more work, less rest or a heavier bell, and stays under 30 minutes.</p><p>Goblet squat: elbows inside knees, sit tall. Single-arm row: left arm, then right, half the time each. Push-up: incline on a bench if needed. Kettlebell deadlift: flat back, push the floor away. Dead bug: low back stays down.</p><p>After each session, rate it from 1 (Too easy) to 5 (Too hard). The app then suggests your next level: up after a Too easy or two Easy sessions in a row, down after a Too hard or two Hard sessions in a row. Pick any level on the start screen.</p>",
   "mode": "TIMED",
   "sessionsPerWeek": 1,
   "programWeeks": 4,
@@ -71,8 +71,16 @@
         },
         {
           "title": "Single-arm row",
-          "durationSeconds": 30,
-          "modifier": "50 lb kettlebell, switch sides each round",
+          "setLabel": "Left",
+          "durationSeconds": 15,
+          "modifier": "Left arm, 50 lb kettlebell",
+          "weightLb": 50
+        },
+        {
+          "title": "Single-arm row",
+          "setLabel": "Right",
+          "durationSeconds": 15,
+          "modifier": "Right arm, 50 lb kettlebell",
           "weightLb": 50
         },
         {
@@ -178,7 +186,7 @@
         {
           "section": 1,
           "exercise": 2,
-          "durationSeconds": 40
+          "durationSeconds": 20
         },
         {
           "section": 1,
@@ -188,31 +196,36 @@
         {
           "section": 1,
           "exercise": 4,
-          "durationSeconds": 40
+          "durationSeconds": 20
         },
         {
           "section": 1,
           "exercise": 5,
-          "durationSeconds": 20
+          "durationSeconds": 40
         },
         {
           "section": 1,
           "exercise": 6,
-          "durationSeconds": 40
-        },
-        {
-          "section": 1,
-          "exercise": 7,
           "durationSeconds": 20
         },
         {
           "section": 1,
-          "exercise": 8,
+          "exercise": 7,
           "durationSeconds": 40
         },
         {
           "section": 1,
+          "exercise": 8,
+          "durationSeconds": 20
+        },
+        {
+          "section": 1,
           "exercise": 9,
+          "durationSeconds": 40
+        },
+        {
+          "section": 1,
+          "exercise": 10,
           "durationSeconds": 20
         }
       ]
@@ -239,7 +252,7 @@
         {
           "section": 1,
           "exercise": 2,
-          "durationSeconds": 40
+          "durationSeconds": 20
         },
         {
           "section": 1,
@@ -249,31 +262,36 @@
         {
           "section": 1,
           "exercise": 4,
-          "durationSeconds": 40
+          "durationSeconds": 20
         },
         {
           "section": 1,
           "exercise": 5,
-          "durationSeconds": 20
+          "durationSeconds": 40
         },
         {
           "section": 1,
           "exercise": 6,
-          "durationSeconds": 40
-        },
-        {
-          "section": 1,
-          "exercise": 7,
           "durationSeconds": 20
         },
         {
           "section": 1,
-          "exercise": 8,
+          "exercise": 7,
           "durationSeconds": 40
         },
         {
           "section": 1,
+          "exercise": 8,
+          "durationSeconds": 20
+        },
+        {
+          "section": 1,
           "exercise": 9,
+          "durationSeconds": 40
+        },
+        {
+          "section": 1,
+          "exercise": 10,
           "durationSeconds": 20
         }
       ]
@@ -300,41 +318,46 @@
         {
           "section": 1,
           "exercise": 2,
-          "durationSeconds": 45
+          "durationSeconds": 22
         },
         {
           "section": 1,
           "exercise": 3,
-          "durationSeconds": 15
+          "durationSeconds": 22
         },
         {
           "section": 1,
           "exercise": 4,
-          "durationSeconds": 45
+          "durationSeconds": 16
         },
         {
           "section": 1,
           "exercise": 5,
-          "durationSeconds": 15
+          "durationSeconds": 45
         },
         {
           "section": 1,
           "exercise": 6,
-          "durationSeconds": 45
-        },
-        {
-          "section": 1,
-          "exercise": 7,
           "durationSeconds": 15
         },
         {
           "section": 1,
-          "exercise": 8,
+          "exercise": 7,
           "durationSeconds": 45
         },
         {
           "section": 1,
+          "exercise": 8,
+          "durationSeconds": 15
+        },
+        {
+          "section": 1,
           "exercise": 9,
+          "durationSeconds": 45
+        },
+        {
+          "section": 1,
+          "exercise": 10,
           "durationSeconds": 15
         }
       ]
@@ -361,41 +384,46 @@
         {
           "section": 1,
           "exercise": 2,
-          "durationSeconds": 50
+          "durationSeconds": 25
         },
         {
           "section": 1,
           "exercise": 3,
-          "durationSeconds": 10
+          "durationSeconds": 25
         },
         {
           "section": 1,
           "exercise": 4,
-          "durationSeconds": 50
+          "durationSeconds": 10
         },
         {
           "section": 1,
           "exercise": 5,
-          "durationSeconds": 10
+          "durationSeconds": 50
         },
         {
           "section": 1,
           "exercise": 6,
-          "durationSeconds": 50
-        },
-        {
-          "section": 1,
-          "exercise": 7,
           "durationSeconds": 10
         },
         {
           "section": 1,
-          "exercise": 8,
+          "exercise": 7,
           "durationSeconds": 50
         },
         {
           "section": 1,
+          "exercise": 8,
+          "durationSeconds": 10
+        },
+        {
+          "section": 1,
           "exercise": 9,
+          "durationSeconds": 50
+        },
+        {
+          "section": 1,
+          "exercise": 10,
           "durationSeconds": 10
         }
       ]

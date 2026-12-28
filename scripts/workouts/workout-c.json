@@ -1,6 +1,6 @@
 {
   "title": "Workout C - Full-body flow",
-  "description": "<p>Kettlebell and bodyweight circuit, 5 moves a round. Each level adds a round, more work, less rest or a heavier bell, and stays under 30 minutes.</p><p>Goblet thruster: drive up from the legs. Romanian deadlift: soft knees, feel the hamstrings. Goblet reverse lunge: alternate legs. Two-hand swing: hips snap, arms guide. Suitcase march: switch hands each round.</p><p>After each session, rate it from 1 (Too easy) to 5 (Too hard). The app then suggests your next level: up after a Too easy or two Easy sessions in a row, down after a Too hard or two Hard sessions in a row. Pick any level on the start screen.</p>",
+  "description": "<p>Kettlebell and bodyweight circuit, 5 moves a round. Each level adds a round, more work, less rest or a heavier bell, and stays under 30 minutes.</p><p>Goblet thruster: drive up from the legs. Romanian deadlift: soft knees, feel the hamstrings. Goblet reverse lunge: alternate legs. Two-hand swing: hips snap, arms guide. Suitcase march: left hand, then right, half the time each.</p><p>After each session, rate it from 1 (Too easy) to 5 (Too hard). The app then suggests your next level: up after a Too easy or two Easy sessions in a row, down after a Too hard or two Hard sessions in a row. Pick any level on the start screen.</p>",
   "mode": "TIMED",
   "sessionsPerWeek": 1,
   "programWeeks": 4,
@@ -101,8 +101,16 @@
         },
         {
           "title": "Suitcase march",
-          "durationSeconds": 30,
-          "modifier": "50 lb kettlebell, switch sides each round",
+          "setLabel": "Left",
+          "durationSeconds": 15,
+          "modifier": "Left hand, 50 lb kettlebell",
+          "weightLb": 50
+        },
+        {
+          "title": "Suitcase march",
+          "setLabel": "Right",
+          "durationSeconds": 15,
+          "modifier": "Right hand, 50 lb kettlebell",
           "weightLb": 50
         },
         {
@@ -212,11 +220,16 @@
         {
           "section": 1,
           "exercise": 8,
-          "durationSeconds": 40
+          "durationSeconds": 20
         },
         {
           "section": 1,
           "exercise": 9,
+          "durationSeconds": 20
+        },
+        {
+          "section": 1,
+          "exercise": 10,
           "durationSeconds": 20
         }
       ]
@@ -272,11 +285,16 @@
         {
           "section": 1,
           "exercise": 8,
-          "durationSeconds": 40
+          "durationSeconds": 20
         },
         {
           "section": 1,
           "exercise": 9,
+          "durationSeconds": 20
+        },
+        {
+          "section": 1,
+          "exercise": 10,
           "durationSeconds": 20
         }
       ]
@@ -333,12 +351,17 @@
         {
           "section": 1,
           "exercise": 8,
-          "durationSeconds": 45
+          "durationSeconds": 22
         },
         {
           "section": 1,
           "exercise": 9,
-          "durationSeconds": 15
+          "durationSeconds": 22
+        },
+        {
+          "section": 1,
+          "exercise": 10,
+          "durationSeconds": 16
         }
       ]
     },
@@ -394,11 +417,16 @@
         {
           "section": 1,
           "exercise": 8,
-          "durationSeconds": 50
+          "durationSeconds": 25
         },
         {
           "section": 1,
           "exercise": 9,
+          "durationSeconds": 25
+        },
+        {
+          "section": 1,
+          "exercise": 10,
           "durationSeconds": 10
         }
       ]
