@@ -44,7 +44,8 @@ class DemoAccountTests {
     void theDemoHasCurrentLookingDataToBrowse() throws Exception {
         String token = token(startDemo());
 
-        String stats = mvc.perform(get("/api/v1/stats").param("tz", "America/New_York")
+        // same zone the demo data is built in, or the week is off by one on sunday nights
+        String stats = mvc.perform(get("/api/v1/stats").param("tz", "UTC")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.goals.length()").value(2))
