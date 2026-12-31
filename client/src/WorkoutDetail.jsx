@@ -1,9 +1,13 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { Badge, Button, Card, CardTitle, Muted, Page } from "./ui";
-import { BackIcon, PlayIcon } from "./icons";
+import { BackIcon, NextIcon, PlayIcon } from "./icons";
 import { lengthLabel } from "./workoutInfo";
 import { minutesLabel } from "./levels";
 import { WorkoutHistory } from "./WorkoutHistory";
+import { HowTo, Thumb } from "./HowTo";
+import { MoveImage } from "./MoveImage";
+import { getMove } from "./moves";
 
 const isRest = (step) => /^(rest|get ready)\b/i.test(step.title?.trim() ?? "");
 
@@ -18,8 +22,58 @@ const groupSets = (steps) =>
     return groups;
   }, []);
 
+const setDetails = (group) =>
+  [group.count > 1 && `${group.count} sets`, group.reps, group.durationSeconds && seconds(group.durationSeconds),
+    group.restSeconds && `rest ${seconds(group.restSeconds)}`].filter(Boolean).join(" · ");
+
+const Exercise = ({ step, details, onOpen }) => {
+  const move = getMove(step);
+
+  if (!move) {
+    return (
+      <li className={isRest(step) ? "rest" : undefined}>
+        <PlainRow>
+          <strong>{step.title}</strong>
+          <Muted as="span">{details}</Muted>
+        </PlainRow>
+      </li>
+    );
+  }
+
+  return (
+    <li>
+      <MoveRow type="button" onClick={() => onOpen({ title: step.title, details, move })}>
+        <Thumb $width={92}>
+          <MoveImage move={move} />
+        </Thumb>
+        <span>
+          <strong>{step.title}</strong>
+          <Muted as="span">{details}</Muted>
+        </span>
+        <NextIcon size={20} />
+      </MoveRow>
+    </li>
+  );
+};
+
 export const WorkoutDetail = ({ program, levels, level, progress, stats, onLevelChange, onBack, onStart }) => {
   const manual = program.type === "manual";
+  const [howTo, setHowTo] = useState(null);
+  const listScroll = useRef(0);
+
+  const openHowTo = (exercise) => {
+    listScroll.current = window.scrollY;
+    setHowTo(exercise);
+  };
+
+  // start the how-to at the top, and come back to the same spot in the list
+  useLayoutEffect(() => {
+    window.scrollTo(0, howTo ? 0 : listScroll.current);
+  }, [howTo]);
+
+  if (howTo) {
+    return <HowTo {...howTo} backLabel={program.title} onBack={() => setHowTo(null)} />;
+  }
 
   return (
     <Page>
@@ -93,13 +147,7 @@ export const WorkoutDetail = ({ program, levels, level, progress, stats, onLevel
         {manual ? (
           <List>
             {groupSets(program.exercises).map((group, i) => (
-              <li key={i}>
-                <strong>{group.title}</strong>
-                <Muted as="span">
-                  {[group.count > 1 && `${group.count} sets`, group.reps, group.durationSeconds && seconds(group.durationSeconds),
-                    group.restSeconds && `rest ${seconds(group.restSeconds)}`].filter(Boolean).join(" · ")}
-                </Muted>
-              </li>
+              <Exercise key={i} step={group} details={setDetails(group)} onOpen={openHowTo} />
             ))}
           </List>
         ) : (
@@ -108,10 +156,7 @@ export const WorkoutDetail = ({ program, levels, level, progress, stats, onLevel
               {section.title.length > 0 && <SectionName>{section.title.join(" · ")}</SectionName>}
               <List>
                 {section.units.map((unit, i) => (
-                  <li key={i} className={isRest(unit) ? "rest" : undefined}>
-                    <span>{unit.title}</span>
-                    <Muted as="span">{seconds(unit.durationSeconds)}</Muted>
-                  </li>
+                  <Exercise key={i} step={unit} details={seconds(unit.durationSeconds)} onOpen={openHowTo} />
                 ))}
               </List>
             </Section>
@@ -213,11 +258,6 @@ const List = styled.ul`
   margin: 0;
 
   li {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    padding: 8px 0;
     border-bottom: 1px solid var(--border);
   }
 
@@ -229,8 +269,46 @@ const List = styled.ul`
     color: var(--muted);
   }
 
-  span:last-child {
+  li.rest strong {
+    font-weight: 400;
+  }
+`;
+
+const PlainRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+
+  span {
     text-align: right;
+  }
+`;
+
+const MoveRow = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 0;
+  background: none;
+  border: none;
+  text-align: left;
+
+  > span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  strong,
+  span > span {
+    display: block;
+  }
+
+  svg {
+    flex: none;
+    color: var(--muted);
   }
 `;
 

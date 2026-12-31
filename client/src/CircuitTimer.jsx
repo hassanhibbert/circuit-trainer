@@ -5,6 +5,7 @@ import { getFormattedCountdown, getCueDuration } from "./utils";
 import styled from "styled-components";
 import { Button } from "./ui";
 import { PauseIcon, PlayIcon, SkipIcon } from "./icons";
+import { MoveCaption, MoveImage } from "./MoveImage";
 
 export const CircutTimer = ({
   minutes = null,
@@ -12,6 +13,7 @@ export const CircutTimer = ({
   onComplete,
   modifier,
   title,
+  move,
 }) => {
   const [duration, setDuration] = useState({ minutes, seconds });
   const [completed, setCompleted] = useState(false);
@@ -60,6 +62,12 @@ export const CircutTimer = ({
 
   return (
     <Wrapper>
+      {move && (
+        <Demo>
+          <MoveImage move={move} label={`How to do ${title}`} />
+          <MoveCaption move={move} />
+        </Demo>
+      )}
       <ExerciseName>{title}</ExerciseName>
       {modifier && <Modifier>{modifier}</Modifier>}
       <CountDown $paused={paused}>{getFormattedCountdown(duration.minutes, duration.seconds)}</CountDown>
@@ -80,6 +88,25 @@ const Wrapper = styled.div`
   text-align: center;
 `;
 
+// smaller on short phones so the buttons stay on screen
+export const Demo = styled.div`
+  width: min(100%, 42dvh);
+  margin: 0 auto 18px;
+
+  @media (max-height: 740px) {
+    width: 30dvh;
+    margin-bottom: 10px;
+  }
+
+  p {
+    width: max-content;
+    max-width: calc(100vw - 80px);
+    margin-left: 50%;
+    transform: translateX(-50%);
+    color: var(--muted);
+  }
+`;
+
 export const ExerciseName = styled.h2`
   font-size: 1.9rem;
   font-weight: 800;
@@ -96,7 +123,7 @@ export const CountDown = styled.div`
   font-size: clamp(5rem, 28vw, 8rem);
   font-weight: 600;
   line-height: 1;
-  margin: 28px 0;
+  margin: 20px 0;
   font-variant-numeric: tabular-nums;
   opacity: ${(p) => (p.$paused ? 0.45 : 1)};
 `;

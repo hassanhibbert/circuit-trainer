@@ -1,7 +1,8 @@
 import { useState } from "react";
 import styled from "styled-components";
 import { Button } from "./ui";
-import { CountDown, ExerciseName, Modifier } from "./CircuitTimer";
+import { CountDown, Demo, ExerciseName, Modifier } from "./CircuitTimer";
+import { MoveCaption, MoveImage } from "./MoveImage";
 import { getFormattedCountdown, getCueDuration } from "./utils";
 import { useInterval } from "./useInterval";
 import { useCue } from "./useCue";
@@ -17,6 +18,7 @@ export const ManualCircuitTimer = ({
   isLastExercise,
   holdMinutes,
   holdSeconds,
+  move,
   onFinishExercise,
   onNextWorkout,
 }) => {
@@ -67,6 +69,12 @@ export const ManualCircuitTimer = ({
 
   return (
     <Wrapper>
+      {move && (
+        <Demo>
+          <MoveImage move={move} label={`How to do ${title}`} />
+          <MoveCaption move={move} />
+        </Demo>
+      )}
       {setLabel && <Kicker>{setLabel}</Kicker>}
       <ExerciseName>{title}</ExerciseName>
       {reps && <Reps>{reps}</Reps>}
