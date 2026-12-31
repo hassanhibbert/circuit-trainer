@@ -7,6 +7,7 @@ import { useStopwatch } from "./useStopwatch";
 import { useCue } from "./useCue";
 import { useStats } from "./useStats";
 import { toProgram, useWorkouts } from "./useWorkouts";
+import { getMove } from "./moves";
 import { useProgress } from "./useProgress";
 import { applyLevel } from "./levels";
 import { NextTime, RatingScreen } from "./RatingScreen";
@@ -374,6 +375,7 @@ function TrainerApp({ username, readOnly, onLogout }) {
             isLastExercise={last}
             holdMinutes={program?.minutes}
             holdSeconds={program?.seconds}
+            move={getMove(program)}
             onFinishExercise={handleFinishExercise}
             onNextWorkout={handleNextWorkout}
           />
@@ -384,6 +386,7 @@ function TrainerApp({ username, readOnly, onLogout }) {
             title={program?.title}
             seconds={program?.seconds}
             minutes={program?.minutes}
+            move={getMove(program)}
             onComplete={handleWorkoutComplete}
           />
         )}

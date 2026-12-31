@@ -39,6 +39,12 @@ export const BackIcon = (props) => (
   </Icon>
 );
 
+export const NextIcon = (props) => (
+  <Icon {...props}>
+    <path d="M9 6l6 6-6 6" />
+  </Icon>
+);
+
 export const CloseIcon = (props) => (
   <Icon {...props}>
     <path d="M18 6L6 18M6 6l12 12" />
