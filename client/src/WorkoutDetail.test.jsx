@@ -29,6 +29,14 @@ describe("WorkoutDetail", () => {
     expect(screen.getByRole("button", { name: "Start workout" })).toBeInTheDocument();
   });
 
+  it("explains both moves when there's a choice", async () => {
+    const user = setup();
+
+    await user.click(screen.getByRole("button", { name: /Squats/ }));
+    expect(screen.getByRole("region", { name: "Squats" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Goblet squats" })).toBeInTheDocument();
+  });
+
   it("leaves rest as a plain row", () => {
     setup();
     expect(screen.getByText("Rest")).toBeInTheDocument();
