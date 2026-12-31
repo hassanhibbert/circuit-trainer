@@ -24,7 +24,11 @@ describe("getMove", () => {
     for (const { id, names } of MOVES) {
       const move = getMove({ title: names[0] });
       expect(move.id).toBe(id);
-      expect(move.frames.every((f) => f.src && f.text)).toBe(true);
+      expect(move.frames.every((f) => f.src && f.small)).toBe(true);
+      expect(move.steps.every((s) => s.text && s.frame)).toBe(true);
+      expect(move.captions.every((c) => c.to > c.from)).toBe(true);
+      // every position in the file gets used
+      expect(new Set(move.slots.map((s) => s.frame)).size).toBe(move.frames.length);
     }
   });
 
@@ -32,7 +36,6 @@ describe("getMove", () => {
     expect(getMove({ title: "Romanian deadlift", modifier: "50 lb kettlebell" }).id).toBe("kettlebell-rdl");
     expect(getMove({ title: "Dumbbell Romanian Deadlifts" }).id).toBe("dumbbell-rdl");
     expect(getMove({ title: "Reverse Lunge", modifier: "holding goblet position" }).id).toBe("goblet-lunge");
-    expect(getMove({ title: "Bodyweight Squats", modifier: "or Goblet Squats" }).id).toBe("squat");
   });
 
   it("flips one-sided moves for the other side", () => {
@@ -46,9 +49,36 @@ describe("getMove", () => {
     expect(getMove({ title: "Push-Ups", setLabel: "Right" }).mirror).toBe(false);
   });
 
-  it("shows one picture of each move in a rotation", () => {
-    const move = getMove({ title: "Reverse lunge, mountain climbers or glute bridge" });
-    expect(move.frames.map((f) => f.text)).toEqual(["Reverse lunges", "Mountain climbers", "Glute bridges"]);
+  const optionsOf = (step) => getMove(step).options.map((o) => o.id);
+
+  it("shows every option when there's a choice", () => {
+    expect(optionsOf({ title: "Reverse lunge or glute bridge" })).toEqual(["reverse-lunge", "glute-bridge"]);
+    expect(optionsOf({ title: "Reverse lunge, mountain climbers or glute bridge" })).toEqual([
+      "reverse-lunge",
+      "mountain-climber",
+      "glute-bridge",
+    ]);
+    expect(optionsOf({ title: "Bodyweight Squats", modifier: "or Goblet Squats" })).toEqual(["squat", "goblet-squat"]);
+    expect(optionsOf({ title: "Push-Ups", modifier: "slow and controlled" })).toEqual(["push-up"]);
+  });
+
+  it("finds every option in the shipped workouts", () => {
+    const choices = workouts.flatMap(stepsIn).filter((s) => / or /i.test(s.title) || /^or /i.test(s.modifier ?? ""));
+    expect(choices.length).toBeGreaterThan(0);
+    expect(choices.filter((s) => getMove(s).options.length < 2).map((s) => [s.title, s.modifier])).toEqual([]);
+  });
+
+  it("plays the options one after the other", () => {
+    const move = getMove({ title: "Reverse lunge or glute bridge" });
+    expect(move.captions.map((c) => c.text)).toEqual(["Reverse lunge", "Glute bridge"]);
+    expect(move.captions[1].from).toBe(move.captions[0].to);
+    expect(move.captions[1].to).toBeCloseTo(move.slots.reduce((sum, s) => sum + s.seconds, 0));
+  });
+
+  it("circles the arms the other way for reverse", () => {
+    const [forward, reverse] = ["Arm Circles (Forward)", "Arm Circles (Reverse)"].map((title) => getMove({ title }));
+    const order = (move) => move.slots.map((s) => s.frame);
+    expect(order(reverse)).toEqual([0, ...order(forward).slice(1).reverse()]);
   });
 
   it("knows a side for every exercise the workouts split into left and right", () => {

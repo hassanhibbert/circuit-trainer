@@ -133,6 +133,15 @@ function TrainerApp({ username, readOnly, onLogout }) {
     pendingResume?.position ?? 0
   );
 
+  const move = useMemo(() => getMove(program), [program]);
+
+  // load the pictures up front so they're ready when an exercise starts
+  useEffect(() => {
+    if (!workoutStarted || !steps) return;
+    const sources = steps.flatMap((step) => getMove(step)?.frames.map((frame) => frame.src) ?? []);
+    for (const src of new Set(sources)) new Image().src = src;
+  }, [workoutStarted, steps]);
+
   const { request, release } = useWakeLock();
   const { play } = useCue();
 
@@ -375,7 +384,7 @@ function TrainerApp({ username, readOnly, onLogout }) {
             isLastExercise={last}
             holdMinutes={program?.minutes}
             holdSeconds={program?.seconds}
-            move={getMove(program)}
+            move={move}
             onFinishExercise={handleFinishExercise}
             onNextWorkout={handleNextWorkout}
           />
@@ -386,7 +395,7 @@ function TrainerApp({ username, readOnly, onLogout }) {
             title={program?.title}
             seconds={program?.seconds}
             minutes={program?.minutes}
-            move={getMove(program)}
+            move={move}
             onComplete={handleWorkoutComplete}
           />
         )}

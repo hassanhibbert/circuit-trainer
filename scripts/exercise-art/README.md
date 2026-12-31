@@ -15,8 +15,12 @@ node sheet.mjs sheet.png flat 5 390 squat,push-up   # quick look at a few moves
 node export.mjs                                     # render everything into out/flat
 ```
 
+`export.mjs` also takes a list of moves, `node export.mjs flat squat,plank`.
+
 To add a move:
 
-1. copy a similar `ex(...)` line in `poses.js` and check it with `sheet.mjs`
-2. export, then copy its file from `out/flat` to `client/src/assets/moves`
-3. add it to `client/src/moves.json`, with every name it should match. `side` is the side the picture shows, the app flips it for the other one
+1. copy a similar line in `poses.js` and check it with `sheet.mjs`. `ex(...)` is enough for a hold or a simple rep, use `play(...)` when it needs in-between positions
+2. export, then copy its files from `out/flat` and `out/flat/small` to `client/src/assets/moves`
+3. add it to `client/src/moves.json`, with every name it should match
+
+In `moves.json`, `side` is the side the picture shows, the app flips it for the other one. For `play` moves, `order` is which position shows when, `pace` is the seconds for each, and a step's `shows` is the position next to it on the how-to page.

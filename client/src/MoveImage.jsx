@@ -1,47 +1,64 @@
-import styled, { css, keyframes } from "styled-components";
+import { useEffect, useRef } from "react";
+import styled from "styled-components";
+import { fadeKeyframes, frameSpans } from "./fade";
 
-const SECONDS_PER_FRAME = 1.4;
+const MAX_FADE = 0.2;
 
-// each frame shows for its share of the loop, then fades into the next one
-const fade = (count, overlap) => {
-  const share = 100 / count;
-  const gap = 14 / count;
-  return keyframes`
-    0%, ${share - gap}% { opacity: 1; }
-    ${share - (overlap ? 0 : gap / 2)}%, ${100 - (overlap ? gap : gap / 2)}% { opacity: 0; }
-    100% { opacity: 1; }
-  `;
+const useLoop = (keyframes, seconds) => {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = ref.current.animate?.(keyframes, { duration: seconds * 1000, iterations: Infinity });
+    return () => animation?.cancel();
+    // the keyframes only change with the move, and that remounts this
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return { ref, style: { opacity: keyframes[0].opacity } };
 };
 
-const animation = ({ $index, $count, $overlap }) =>
-  $count > 1 &&
-  css`
-    opacity: ${$index === 0 ? 1 : 0};
-
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${fade($count, $overlap)} ${$count * SECONDS_PER_FRAME}s linear ${($index - $count) * SECONDS_PER_FRAME}s infinite;
-    }
-  `;
+const fadeTime = (move) => Math.min(MAX_FADE, ...move.slots.map((slot) => slot.seconds * 0.4));
 
 // the file has every position side by side, so slide it to the one we want
-const Picture = ({ frame }) => (
-  <Strip src={frame.src} alt="" loading="lazy" style={{ width: `${frame.count * 100}%`, left: `${frame.index * -100}%` }} />
+const Picture = ({ frame, small }) => (
+  <Strip
+    src={small ? frame.small : frame.src}
+    alt=""
+    style={{ width: `${frame.count * 100}%`, left: `${frame.index * -100}%` }}
+  />
 );
 
-export const MoveFrame = ({ frame, mirror }) => (
-  <Box $mirror={mirror} aria-hidden="true">
-    <Layer>
-      <Picture frame={frame} />
+const AnimatedFrame = ({ move, index, small }) => {
+  const frame = move.frames[index];
+  const loop = useLoop(fadeKeyframes(frameSpans(move.slots, index), move.seconds, fadeTime(move)), move.seconds);
+  return (
+    <Layer {...loop} $mirror={frame.mirror}>
+      <Picture frame={frame} small={small} />
+    </Layer>
+  );
+};
+
+const AnimatedLine = ({ move, caption }) => {
+  const loop = useLoop(
+    fadeKeyframes([[caption.from, caption.to]], move.seconds, fadeTime(move), { overlap: false }),
+    move.seconds
+  );
+  return <Line {...loop}>{caption.text}</Line>;
+};
+
+export const MoveFrame = ({ frame }) => (
+  <Box aria-hidden="true">
+    <Layer $mirror={frame.mirror}>
+      <Picture frame={frame} small />
     </Layer>
   </Box>
 );
 
-export const MoveImage = ({ move, label }) => (
-  <Box $mirror={move.mirror} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
+export const MoveImage = ({ move, label, small }) => (
+  <Box {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
     {move.frames.map((frame, i) => (
-      <Layer key={i} $index={i} $count={move.frames.length} $overlap>
-        <Picture frame={frame} />
-      </Layer>
+      <AnimatedFrame key={`${move.id}-${i}`} move={move} index={i} small={small} />
     ))}
   </Box>
 );
@@ -49,11 +66,13 @@ export const MoveImage = ({ move, label }) => (
 // changes together with the picture
 export const MoveCaption = ({ move }) => (
   <Caption>
-    {move.frames.map((frame, i) => (
-      <Line key={i} $index={i} $count={move.frames.length}>
-        {frame.text}
-      </Line>
-    ))}
+    {move.captions.map((caption, i) =>
+      move.captions.length > 1 ? (
+        <AnimatedLine key={`${move.id}-${i}`} move={move} caption={caption} />
+      ) : (
+        <Line key={`${move.id}-${i}`}>{caption.text}</Line>
+      )
+    )}
   </Caption>
 );
 
@@ -61,14 +80,16 @@ const Box = styled.div`
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  transform: ${(p) => (p.$mirror ? "scaleX(-1)" : "none")};
+  isolation: isolate;
 `;
 
+// plus-lighter adds the two pictures up, so the body stays solid while they fade
 const Layer = styled.div`
   position: absolute;
   inset: 0;
   overflow: hidden;
-  ${animation}
+  mix-blend-mode: plus-lighter;
+  transform: ${(p) => (p.$mirror ? "scaleX(-1)" : "none")};
 `;
 
 const Strip = styled.img`
@@ -87,5 +108,4 @@ const Caption = styled.p`
 
 const Line = styled.span`
   grid-area: 1 / 1;
-  ${animation}
 `;

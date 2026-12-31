@@ -44,7 +44,7 @@ const Exercise = ({ step, details, onOpen }) => {
     <li>
       <MoveRow type="button" onClick={() => onOpen({ title: step.title, details, move })}>
         <Thumb $width={92}>
-          <MoveImage move={move} />
+          <MoveImage move={move} small />
         </Thumb>
         <span>
           <strong>{step.title}</strong>

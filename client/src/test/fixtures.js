@@ -20,7 +20,7 @@ export const timedWorkout = {
       id: 11,
       titleLines: [],
       exercises: [
-        { id: 102, title: "Squats", modifier: "or goblet", setLabel: null, reps: null, targetReps: null, durationSeconds: 60, restSeconds: null },
+        { id: 102, title: "Squats", modifier: "or goblet squats", setLabel: null, reps: null, targetReps: null, durationSeconds: 60, restSeconds: null },
       ],
     },
   ],

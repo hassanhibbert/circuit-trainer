@@ -19,6 +19,22 @@ export const HowTo = ({ title, details, move, backLabel, onBack }) => (
     <Title>{title}</Title>
     {details && <Muted>{details}</Muted>}
 
+    {move.options.length === 1 ? (
+      <Instructions move={move} title={title} />
+    ) : (
+      move.options.map((option, i) => (
+        <Option key={option.id} aria-label={option.title}>
+          <SectionTitle>{`Option ${i + 1}`}</SectionTitle>
+          <OptionName>{option.title}</OptionName>
+          <Instructions move={option} title={option.title} />
+        </Option>
+      ))
+    )}
+  </Page>
+);
+
+const Instructions = ({ move, title }) => (
+  <>
     <Card>
       <MoveImage move={move} label={`How to do ${title}`} />
       <MoveCaption move={move} />
@@ -37,21 +53,21 @@ export const HowTo = ({ title, details, move, backLabel, onBack }) => (
       )}
     </Facts>
 
-    <SectionTitle>{move.rotation ? "The moves" : "Step by step"}</SectionTitle>
+    <SectionTitle as="h3">Step by step</SectionTitle>
     <Steps>
-      {move.frames.map((frame, i) => (
+      {move.steps.map((step, i) => (
         <li key={i}>
           <Thumb>
-            <MoveFrame frame={frame} mirror={move.mirror} />
+            <MoveFrame frame={step.frame} />
           </Thumb>
           <div>
             <StepNumber aria-hidden="true">{i + 1}</StepNumber>
-            <strong>{frame.text}</strong>
+            <strong>{step.text}</strong>
           </div>
         </li>
       ))}
     </Steps>
-  </Page>
+  </>
 );
 
 const TopBar = styled.div`
@@ -70,6 +86,18 @@ const Title = styled.h1`
   font-weight: 800;
   line-height: 1.2;
   margin-top: 12px;
+`;
+
+const Option = styled.section`
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+`;
+
+const OptionName = styled.h2`
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.2;
 `;
 
 const Facts = styled.dl`
