@@ -256,9 +256,20 @@ ex('turkish-get-up', 'Turkish get-up', -58, 'm', 'shoulders abs glutes', [
 /* stretches */
 ex('calf-stretch', 'Calf stretch', -80, 'f', 'calves', [F('Hands on the wall, back heel down', stand({ p: [0, 0.83, 0.02], pr: [16, 0, 0], hd: [-10, 0, 0], ...arms({ w: [0.17, 1.33, 0.67], palm: 1, hd: [0, 1, 0], hn: [0, 0, -1], e: [0.4, -1, 0], ew: 1 }), Lf: { a: [0.1, 0.08, 0.3], yaw: 0 }, Rf: { a: [-0.1, 0.08, -0.45], yaw: 0 }, eq: [{ t: 'box', p: [0, 0.95, 0.73], h: [0.5, 0.95, 0.03] }] }))]);
 ex('quad-stretch', 'Quad stretch', -76, 'm', 'quads hips', [F('Heel to glute, knees together', stand({ Rf: { a: [-0.1, 0.83, -0.24], pitch: 150, yaw: 0, k: [0, -0.5, 1] }, R: { w: [-0.14, 0.93, -0.22], hd: [0.2, -0.9, -0.2], e: [-0.6, 0, -1], ew: 1 }, L: { w: [0.24, 1.45, 0.5], palm: 1, hd: [0, 0.2, 1], e: [0.5, -1, 0], ew: 1 } }))], { cam: -100 });
-ex('hamstring-stretch', 'Hamstring stretch', -78, 'f', 'hamstrings', [F('One heel out, toes up, hinge forward', stand({ p: [0, 0.8, -0.2], pr: [50, 0, 0], ch: [8, 0, 0], hd: [-20, 0, 0], Lf: { a: [0.1, 0.09, 0.32], pitch: -38, yaw: 0, k: [0, 1, 0.3] }, Rf: { a: [-0.12, 0.08, -0.1], yaw: -8 }, L: { w: [0.1, 0.67, 0.01], palm: 1, hd: [0, -0.7, 0.6], hn: [0, 0.6, 0.7], e: [1, 0, -1], ew: 1 }, R: { w: [-0.12, 0.7, 0.02], palm: 1, hd: [0, -0.6, 0.6], hn: [0, 0.7, 0.6], e: [-1, 0, -1], ew: 1 } }))]);
+// straight leg on the near side, the other one bends under the hips
+const hamLegs = { Rf: { a: [-0.1, 0.085, 0.34], pitch: -32, yaw: 0, k: [0, 1, 0.5] }, Lf: { a: [0.11, 0.08, -0.2], yaw: 6, k: [0.1, 0, 1] } };
+const onThigh = (s, z, y) => ({ w: [s, y, z], palm: 1, hd: [0.05, -0.72, 1], hn: [0, 1, 0.72], e: [s > 0.1 ? 1 : -1, 0.3, -0.7], ew: 1 });
+play('hamstring-stretch', 'Hamstring stretch', -72, 'f', 'hamstrings', [
+  stand({ p: [0, 0.83, -0.13], ...arms(HIPS), ...hamLegs }),
+  stand({ p: [0, 0.72, -0.27], pr: [58, 0, 0], ch: [4, 0, 0], hd: [-24, 0, 0], ...hamLegs, L: onThigh(0.14, 0.02, 0.56), R: onThigh(0.07, -0.05, 0.6) }),
+], { order: [0, 1, 1, 1], pace: 1.4, steps: [['One heel out, toes up', 0, 0], ['Hips back, lean in with a flat back', 1, 1]] });
 ex('hip-flexor-stretch', 'Hip flexor stretch', -74, 'm', 'hips quads', [F('Half kneel, stand tall', mz(kneel())), F('Tuck and shift forward', mz(kneel({ p: [0, 0.49, 0.14], pr: [-4, 0, 0], ch: [-4, 0, 0] })))]);
-ex('glute-stretch', 'Glute stretch', -62, 'f', 'glutes', [F('Ankle over knee, pull the thigh in', mz(supine({ ch: [26, 0, 0], hd: [10, 0, 0], Rf: { a: [-0.1, 0.44, 0.34], yaw: 0, pitch: -5, k: [0, 1, -0.6] }, Lf: { a: [-0.07, 0.6, 0.18], yaw: -60, pitch: 0, k: [1, 0.35, 0.3] }, R: { w: [-0.2, 0.42, 0.02], hd: [0.6, 0.1, 0.6], e: [-1, 0, -0.2], ew: 1 }, L: { w: [0.03, 0.42, 0.04], hd: [-0.6, 0.1, 0.6], e: [1, 0, -0.2], ew: 1 } })))]);
+// near ankle crosses the other thigh, toes the same way the thigh points
+play('glute-stretch', 'Glute stretch', -46, 'f', 'glutes', [
+  mz(supine({ hd: [4, 0, 0], Lf: { a: [0.1, 0.08, 0.46], yaw: 0, k: [0, 1, 0.1] }, Rf: { a: [0.16, 0.48, 0.14], pitch: -55, yaw: 0, roll: 90, k: [-1, 0.3, 0.2] } })),
+  mz(supine({ ch: [8, 0, 0], hd: [6, 0, 0], Lf: { a: [0.1, 0.52, 0.27], yaw: 0, pitch: -5, k: [0, 1, -0.9] }, Rf: { a: [0.16, 0.45, -0.2], pitch: -110, yaw: 0, roll: 90, k: [-1, 0.3, -0.1] },
+    L: { w: [0.16, 0.34, 0], hd: [-0.9, 0.3, 0.4], e: [1, -0.3, 0], ew: 1 }, R: { w: [0.02, 0.34, 0], hd: [0.9, 0.3, 0.4], e: [-1, -0.4, 0], ew: 1 } })),
+], { tilt: 15, order: [0, 1, 1, 1], pace: 1.4, steps: [['Lie back, ankle over the other knee', 0, 0], ['Hands behind your thigh, pull it in', 1, 1]] });
 const cobra = stand({ ch: [-6, 0, 0], hd: [-8, 0, 0], ...arms({ c: [0.5, 0.18, -0.22], e: [0.2, -0.6, -1], palm: 1 }) });
 const hug = stand({ ch: [16, 0, 0], hd: [10, 0, 0], ...arms({ c: [0.05, 0.33, 0.5], e: [1, 0, 0.2], hd: [-0.6, 0, 0.8] }) });
 ex('chest-back-stretch', 'Chest and upper back stretch', -42, 'm', 'chest back', [F('Open wide, lift your chest', cobra), F('Reach forward, round your back', hug)]);
